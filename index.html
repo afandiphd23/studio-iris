@@ -3,14 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio IRIS v1.1 — Video Narasi Automatik · drfendi studio</title>
+<title>Studio IRIS v1.2 — Video Narasi Automatik · drfendi studio</title>
 <meta name="description" content="Studio IRIS: taip tajuk, jana skrip, gambar, suara, thumbnail dan render video narasi automatik dalam Bahasa Melayu.">
+<script>try{var _t=localStorage.getItem("studioIrisTheme");if(["iris","siang","senja","lautan","hutan","ros"].indexOf(_t)>=0)document.documentElement.dataset.theme=_t}catch(e){}</script>
 <style>
-:root{--bg:#0b1220;--panel:#131e33;--panel2:#182740;--line:#2a3d63;--text:#eef3ff;--muted:#a9b8d6;--accent:#f2b63c;--accent2:#38c6d9;--good:#3ddc97;--bad:#ff7a7a}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1d335c,var(--bg));color:var(--text)}
+:root{--bg:#0b1220;--panel:#131e33;--panel2:#182740;--line:#2a3d63;--text:#eef3ff;--muted:#a9b8d6;--accent:#f2b63c;--accent2:#38c6d9;--good:#3ddc97;--bad:#ff7a7a;--glow:#1d335c;--inset:#0d1730;--on-accent:#1a1200;--on-accent2:#00222a}
+html[data-theme="siang"]{--bg:#f4f6fb;--panel:#ffffff;--panel2:#e8edf7;--line:#c3cee3;--text:#16233c;--muted:#46587a;--accent:#d98a00;--accent2:#0e7c96;--good:#0c7a4d;--bad:#c62828;--glow:#d7e4ff;--inset:#eef2fa;--on-accent:#1a1200;--on-accent2:#ffffff}
+html[data-theme="senja"]{--bg:#1d1026;--panel:#2b1838;--panel2:#38204a;--line:#55336b;--text:#fbeeff;--muted:#d8b4dc;--accent:#ff9a3c;--accent2:#ff6b9d;--good:#5ee0a0;--bad:#ff8a8a;--glow:#4a2358;--inset:#241331;--on-accent:#2a1400;--on-accent2:#2a0014}
+html[data-theme="lautan"]{--bg:#041e2e;--panel:#072f47;--panel2:#0a3d5c;--line:#14597f;--text:#e6f7ff;--muted:#9fd3e8;--accent:#ffd166;--accent2:#2ee6c8;--good:#3ddc97;--bad:#ff8a8a;--glow:#0b4a6e;--inset:#062740;--on-accent:#241a00;--on-accent2:#00332a}
+html[data-theme="hutan"]{--bg:#0a1f14;--panel:#12301f;--panel2:#184028;--line:#2b5c3e;--text:#eafff1;--muted:#a9d6b8;--accent:#e8c547;--accent2:#6fe3a5;--good:#5ee0a0;--bad:#ff9a8a;--glow:#1d4a2e;--inset:#0d2818;--on-accent:#221a00;--on-accent2:#00331c}
+html[data-theme="ros"]{--bg:#fdf2f6;--panel:#ffffff;--panel2:#fbe4ee;--line:#edaecb;--text:#3d1626;--muted:#7d425f;--accent:#d6336c;--accent2:#9333c9;--good:#0c7a4d;--bad:#c62828;--glow:#ffd9e8;--inset:#fdf0f5;--on-accent:#ffffff;--on-accent2:#ffffff}
+.theme-picker{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.theme-picker .tp-label{font-size:13px;color:var(--muted);font-weight:700}
+.theme-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:999px;font-size:12px;background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.theme-btn .dot{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);flex:none}
+.theme-btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;font-weight:700}
+@media(max-width:900px){.theme-picker{margin-left:0}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,var(--glow),var(--bg));color:var(--text)}
 header{padding:18px 20px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
 h1{margin:0;font-size:30px;letter-spacing:.5px}h1 .iris{color:var(--accent)}
-.ver{background:var(--accent);color:#1a1200;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
+.ver{background:var(--accent);color:var(--on-accent);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
 .sub{color:var(--muted);margin:4px 20px 14px}
 main{display:grid;grid-template-columns:380px 1fr;gap:16px;padding:0 20px 30px;align-items:start}
 @media(max-width:900px){main{grid-template-columns:1fr}}
@@ -22,20 +34,20 @@ textarea{min-height:64px;resize:vertical}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font:inherit;cursor:pointer}
 button:hover{border-color:var(--accent2)}button:disabled{opacity:.45;cursor:not-allowed}
-.big{background:var(--accent);color:#1a1200;font-weight:800;border:none;width:100%;padding:13px;font-size:16px;margin-top:14px}
-.gold{background:var(--accent);color:#1a1200;font-weight:700;border:none}
+.big{background:var(--accent);color:var(--on-accent);font-weight:800;border:none;width:100%;padding:13px;font-size:16px;margin-top:14px}
+.gold{background:var(--accent);color:var(--on-accent);font-weight:700;border:none}
 .checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:6px}
 .checks label{display:flex;gap:6px;align-items:center;margin:0;color:var(--text)}
 .checks input{width:auto}
-#status{white-space:pre-wrap;background:#0d1730;border:1px solid var(--line);border-radius:9px;padding:10px;min-height:44px;font-size:14px}
+#status{white-space:pre-wrap;background:var(--inset);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:44px;font-size:14px}
 progress{width:100%;height:14px}
 #stageWrap{background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 canvas#stage{width:100%;display:block;background:#000}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.muted{color:var(--muted);font-size:13px}.note{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:6px 10px;margin-top:10px;background:#0d1730}
+.muted{color:var(--muted);font-size:13px}.note{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:6px 10px;margin-top:10px;background:var(--inset)}
 .scene{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--panel2)}
 .scene h3{margin:0 0 8px;font-size:15px}
-.badge{background:var(--accent2);color:#00222a;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-right:6px}
+.badge{background:var(--accent2);color:var(--on-accent2);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-right:6px}
 .scene img{width:100%;max-height:220px;object-fit:cover;border-radius:9px;background:#000}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}
 .thumbs img{max-height:110px}
@@ -44,7 +56,14 @@ a{color:var(--accent2)}video{width:100%;border-radius:12px;background:#000}
 </style>
 </head>
 <body>
-<header><h1>Studio <span class="iris">IRIS</span></h1><span class="ver">v1.1</span><span class="muted">drfendi studio · Vercel</span></header>
+<header><h1>Studio <span class="iris">IRIS</span></h1><span class="ver">v1.2</span><span class="muted">drfendi studio · Vercel</span><div class="theme-picker" role="group" aria-label="Pilihan tema"><span class="tp-label">Tema</span>
+<button class="theme-btn" type="button" data-theme-choice="iris" aria-pressed="true" title="Tema Iris Gelap"><span class="dot" style="background:linear-gradient(135deg,#0b1220 55%,#f2b63c)"></span>Iris Gelap</button>
+<button class="theme-btn" type="button" data-theme-choice="siang" aria-pressed="false" title="Tema Siang"><span class="dot" style="background:linear-gradient(135deg,#ffffff 55%,#d98a00)"></span>Siang</button>
+<button class="theme-btn" type="button" data-theme-choice="senja" aria-pressed="false" title="Tema Senja"><span class="dot" style="background:linear-gradient(135deg,#2b1838 55%,#ff9a3c)"></span>Senja</button>
+<button class="theme-btn" type="button" data-theme-choice="lautan" aria-pressed="false" title="Tema Lautan"><span class="dot" style="background:linear-gradient(135deg,#072f47 55%,#2ee6c8)"></span>Lautan</button>
+<button class="theme-btn" type="button" data-theme-choice="hutan" aria-pressed="false" title="Tema Hutan"><span class="dot" style="background:linear-gradient(135deg,#12301f 55%,#6fe3a5)"></span>Hutan</button>
+<button class="theme-btn" type="button" data-theme-choice="ros" aria-pressed="false" title="Tema Ros"><span class="dot" style="background:linear-gradient(135deg,#fdf2f6 55%,#d6336c)"></span>Ros</button>
+</div></header>
 <p class="sub">Taip tajuk sahaja — Studio IRIS jana skrip, gambar setiap adegan, suara Bahasa Melayu, sari kata karaoke, thumbnail dan render video. Tanpa log masuk, tanpa API key, tanpa langganan. Projek disimpan dalam pelayar ini sahaja (localStorage), bukan di server.</p>
 <main>
 <section>
@@ -210,7 +229,7 @@ a{color:var(--accent2)}video{width:100%;border-radius:12px;background:#000}
 <div class="panel"><h2>Adegan</h2><div id="scenes"><p class="muted">Belum ada adegan. Tekan JANA VIDEO.</p></div></div>
 </section>
 </main>
-<footer>Studio IRIS v1.1 · drfendi studio · Skrip/gambar: Pollinations percuma (had kadar, fallback dilabel) · Suara: jarvis-voice Osman/Yasmin + Rojak Kuih oleh Suarify (Apache-2.0, aset dibundle sama domain; model 9M dari kliacustoms/HF) · Projek: localStorage pelayar sahaja.</footer>
+<footer>Studio IRIS v1.2 · drfendi studio · Skrip/gambar: Pollinations percuma (had kadar, fallback dilabel) · Suara: jarvis-voice Osman/Yasmin + Rojak Kuih oleh Suarify (Apache-2.0, aset dibundle sama domain; model 9M dari kliacustoms/HF) · Projek: localStorage pelayar sahaja.</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -743,6 +762,18 @@ $("loadElevenVoices").onclick=async()=>{
  }catch(e){$("elevenKeyStatus").textContent="Muat suara ElevenLabs gagal: "+e.message}
 };
 keyStatus();
+
+
+/* ---------- tema UI (tidak mengubah warna video/thumbnail dijana) ---------- */
+const THEMES=["iris","siang","senja","lautan","hutan","ros"];
+function applyTheme(name,save){
+ if(THEMES.indexOf(name)<0)name="iris";
+ document.documentElement.dataset.theme=name;
+ document.querySelectorAll("[data-theme-choice]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeChoice===name?"true":"false"));
+ if(save)try{localStorage.setItem("studioIrisTheme",name)}catch(e){}
+}
+document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeChoice,true)));
+applyTheme(document.documentElement.dataset.theme||"iris",false);
 
 /* init */
 updateSuno();updateMeta();refreshProjectList();applyDims();makeThumb();
