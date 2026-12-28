@@ -553,7 +553,10 @@ $("generateBtn").onclick=async()=>{
 
 function renumberScenes(){let n=0;state.scenes.forEach(sc=>{sc.num=sc.kind==="scene"?++n:0})}
 const DRAFT="studioIris.draft.v1";
-function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({settings:settings(),
+function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({settings:{...settings(),
+ capSize:$("capSize").value,capColor:$("capColor").value,watermark:$("fxWatermark").checked,
+ karaoke:$("fxKaraoke").checked,grain:$("fxGrain").checked,atmo:$("fxAtmo").checked,trans:$("fxTrans").checked,
+ camMove:$("camMove").value},
  scenes:state.scenes.map(sc=>({kind:sc.kind,heading:sc.heading,narration:sc.narration,imagePrompt:sc.imagePrompt})),
  savedAt:new Date().toISOString()}));
  const d=$("draftStatus");if(d)d.textContent="Draf auto-simpan "+new Date().toLocaleTimeString("ms-MY")}catch(e){}}
@@ -561,6 +564,13 @@ function restoreDraft(){try{const p=JSON.parse(localStorage.getItem(DRAFT));if(!
  const s=p.settings;$("title").value=s.title;$("mode").value=s.mode;$("platform").value=s.platform;
  $("channel").value=s.channel;$("nuance").value=s.nuance;$("lang").value=s.lang;$("imgStyle").value=s.imgStyle;
  $("sceneCount").value=s.sceneCount;$("frames").value=s.frames;$("voice").value=s.voice;if(s.kuihSize)$("kuihSize").value=s.kuihSize;$("tone").value=s.tone;
+ if(s.capSize)$("capSize").value=s.capSize;if(s.capColor)$("capColor").value=s.capColor;
+ if(s.watermark!==undefined)$("fxWatermark").checked=s.watermark;
+ if(s.karaoke!==undefined)$("fxKaraoke").checked=s.karaoke;
+ if(s.grain!==undefined)$("fxGrain").checked=s.grain;
+ if(s.atmo!==undefined)$("fxAtmo").checked=s.atmo;
+ if(s.trans!==undefined)$("fxTrans").checked=s.trans;
+ if(s.camMove)$("camMove").value=s.camMove;
  state.scenes=p.scenes.map(sc=>({...sc,images:[proceduralImage(sc.heading,1)],audioBlob:null,audioUrl:null,
   voiceLabel:"Draf dipulih — gambar/suara perlu dijana semula"}));
  renumberScenes();renderSceneCards();updateMeta();makeThumb();
@@ -665,7 +675,9 @@ async function drawScene(idx,prog){
   // papar tingkap 9 perkataan sekitar perkataan semasa
   const start=Math.max(0,Math.min(words.length-9,upto-5));
   const slice=words.slice(start,start+9);
-  const widths=slice.map(wd=>x.measureText(wd+" ").width);const total=widths.reduce((a,b)=>a+b,0);
+  let widths=slice.map(wd=>x.measureText(wd+" ").width);let total=widths.reduce((a,b)=>a+b,0);
+  if(total>W*.9){const shrink=(W*.9)/total;x.font=`800 ${fs*shrink}px system-ui`;
+   widths=slice.map(wd=>x.measureText(wd+" ").width);total=widths.reduce((a,b)=>a+b,0)}
   let cx=W/2-total/2;const cy=H*.92;
   x.fillStyle="rgba(0,0,0,.55)";x.beginPath();x.roundRect(W/2-total/2-16,cy-fs*1.25,total+32,fs*1.7,14);x.fill();
   slice.forEach((wd,k)=>{x.fillStyle=(start+k)<upto?$("capColor").value:"#ffffff";x.textAlign="left";
