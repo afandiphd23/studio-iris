@@ -959,7 +959,8 @@ $("addScene").onclick=()=>{state.scenes.push({kind:"scene",heading:"Adegan bahar
  renumberScenes();renderSceneCards();saveDraft();setStatus("Adegan manual ditambah. Jumlah "+state.scenes.length+" adegan.")};
 ["title","channel","nuance"].forEach(id=>$(id).addEventListener("input",saveDraft));
 ["mode","platform","lang","imgStyle","sceneCount","frames","voice","kuihSize","tone","capSize","capColor"].forEach(id=>$(id).addEventListener("change",()=>{saveDraft();drawScene(0,0)}));
-$("fxWatermark").addEventListener("change",()=>drawScene(0,0));
+$("fxWatermark").addEventListener("change",()=>{saveDraft();drawScene(0,0)});
+["fxKaraoke","fxGrain","fxAtmo","fxTrans","camMove"].forEach(id=>$(id).addEventListener("change",saveDraft));
 updateSuno();updateMeta();refreshProjectList();applyDims();makeThumb();
 const draftRestored=restoreDraft();
 fetch("api?action=ping").then(r=>r.json()).then(j=>{
