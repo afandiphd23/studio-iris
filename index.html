@@ -419,7 +419,10 @@ function rojakProgress(stage,loaded,total,detail){
   $("rojakDlDetail").textContent=(loaded>0?rdMB(loaded)+" dimuat · ":"")+(detail||"saiz tidak diketahui");}
 }
 function rojakProgressDone(msg){
- rojakProgress(msg,1,1,"");
+ const box=$("rojakDl");if(!box)return;box.hidden=false;clearTimeout(rdHideTimer);
+ $("rojakDlStage").textContent=msg;$("rojakDlPct").textContent="100%";
+ const fill=$("rojakDlFill");fill.classList.remove("indet");fill.style.width="100%";
+ $("rojakDlDetail").textContent="";
  rdHideTimer=setTimeout(()=>{const b=$("rojakDl");if(b)b.hidden=true},4000);
 }
 async function fetchBlobProgress(url,stage){
