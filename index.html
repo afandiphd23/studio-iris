@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio IRIS v1.3 — Video Narasi Automatik · drfendi studio</title>
+<title>Studio IRIS v1.4 — Video Narasi Automatik · drfendi studio</title>
 <meta name="description" content="Studio IRIS: taip tajuk, jana skrip, gambar, suara, thumbnail dan render video narasi automatik dalam Bahasa Melayu.">
 <script>try{var _t=localStorage.getItem("studioIrisTheme");if(["iris","siang","senja","lautan","hutan","ros"].indexOf(_t)>=0)document.documentElement.dataset.theme=_t}catch(e){}</script>
 <style>
@@ -63,7 +63,7 @@ a{color:var(--accent2)}video{width:100%;border-radius:12px;background:#000}
 </style>
 </head>
 <body>
-<header><h1>Studio <span class="iris">IRIS</span></h1><span class="ver">v1.3</span><span class="muted">drfendi studio · Vercel</span><div class="theme-picker" role="group" aria-label="Pilihan tema"><span class="tp-label">Tema</span>
+<header><h1>Studio <span class="iris">IRIS</span></h1><span class="ver">v1.4</span><span class="muted">drfendi studio · Vercel</span><div class="theme-picker" role="group" aria-label="Pilihan tema"><span class="tp-label">Tema</span>
 <button class="theme-btn" type="button" data-theme-choice="iris" aria-pressed="true" title="Tema Iris Gelap"><span class="dot" style="background:linear-gradient(135deg,#0b1220 55%,#f2b63c)"></span>Iris Gelap</button>
 <button class="theme-btn" type="button" data-theme-choice="siang" aria-pressed="false" title="Tema Siang"><span class="dot" style="background:linear-gradient(135deg,#ffffff 55%,#d98a00)"></span>Siang</button>
 <button class="theme-btn" type="button" data-theme-choice="senja" aria-pressed="false" title="Tema Senja"><span class="dot" style="background:linear-gradient(135deg,#2b1838 55%,#ff9a3c)"></span>Senja</button>
@@ -231,13 +231,14 @@ a{color:var(--accent2)}video{width:100%;border-radius:12px;background:#000}
 <button id="copyMeta" type="button">Salin Deskripsi</button>
 <button id="dlScript" type="button">Muat Turun Skrip .txt</button>
 <button id="dlSrt" type="button">Muat Turun Sari Kata .srt</button>
+<button id="dlNarasi" type="button">Muat Turun Narasi Penuh .wav</button>
 </div>
 </div>
 
 <div class="panel"><h2>Adegan</h2><div id="scenes"><p class="muted">Belum ada adegan. Tekan JANA VIDEO.</p></div></div>
 </section>
 </main>
-<footer>Studio IRIS v1.3 · drfendi studio · Skrip/gambar: Pollinations percuma (had kadar, fallback dilabel) · Suara: jarvis-voice Osman/Yasmin + Rojak Kuih oleh Suarify (Apache-2.0, aset dibundle sama domain; model 9M dari kliacustoms/HF) · Projek: localStorage pelayar sahaja.</footer>
+<footer>Studio IRIS v1.4 · drfendi studio · Skrip/gambar: Pollinations percuma (had kadar, fallback dilabel) · Suara: jarvis-voice Osman/Yasmin + Rojak Kuih oleh Suarify (Apache-2.0, aset dibundle sama domain; model 9M dari kliacustoms/HF) · Projek: localStorage pelayar sahaja.</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -556,6 +557,7 @@ function renderSceneCards(){
   <div class="controls">
    <button type="button" data-act="voice" data-i="${i}">▶ Suara Adegan</button>
    <button type="button" data-act="revoice" data-i="${i}">Jana Semula Suara</button>
+   <button type="button" data-act="dlaudio" data-i="${i}" ${sc.audioBlob?"":"disabled"}>⬇ Audio Adegan</button>
    <button type="button" data-act="reimg" data-i="${i}">Jana Semula Gambar</button>
    <button type="button" data-act="jump" data-i="${i}">Lihat di Pratonton</button>
   </div></div>`).join("");
@@ -564,6 +566,7 @@ function renderSceneCards(){
  box.querySelectorAll("button[data-act]").forEach(b=>b.onclick=async()=>{
   const i=+b.dataset.i,sc=state.scenes[i];
   if(b.dataset.act==="jump")drawScene(i,0);
+  if(b.dataset.act==="dlaudio"){if(sc.audioBlob){downloadBlob(sc.audioBlob,"narasi-adegan-"+(i+1)+"-"+slugTitle()+"."+audioExt(sc.audioBlob));setStatus("Audio adegan "+(i+1)+" dimuat turun ("+audioExt(sc.audioBlob).toUpperCase()+").")}else setStatus("Adegan "+(i+1)+" belum ada audio sebenar — jana suara dahulu.")}
   if(b.dataset.act==="voice"){if(sc.audioUrl)new Audio(sc.audioUrl).play();else speakBrowser(sc.narration)}
   if(b.dataset.act==="revoice"){setStatus("Menjana semula suara adegan "+(i+1)+"…");try{sc.audioBlob=await fetchTTS(sc.narration);sc.audioUrl=URL.createObjectURL(sc.audioBlob);sc.voiceLabel="Suara sebenar "+voiceLabel();setStatus("Suara adegan "+(i+1)+" siap.")}catch(e){sc.voiceLabel="Suara pelayar (pratonton sahaja, tidak masuk eksport)";setStatus("Suara gagal: "+e.message)}renderSceneCards()}
   if(b.dataset.act==="reimg"){setStatus("Menjana semula gambar adegan "+(i+1)+"…");const s=settings();sc.images=[];for(let f=0;f<s.frames;f++){try{sc.images.push(await fetchImage(sc.imagePrompt,5000+i*31+f+Date.now()%997))}catch(e){sc.images.push(proceduralImage(sc.heading,i+f+7))}}renderSceneCards();drawScene(i,0);setStatus("Gambar adegan "+(i+1)+" siap.")}
@@ -742,6 +745,46 @@ function updateMeta(){
 }
 $("copyMeta").onclick=()=>{navigator.clipboard.writeText($("metaOut").value);setStatus("Deskripsi disalin.")};
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+
+/* Muat turun narasi: per adegan (format asal) + penuh gabungan WAV */
+function audioExt(blob){const t=(blob&&blob.type)||"";
+ if(t.includes("mpeg")||t.includes("mp3"))return"mp3";
+ if(t.includes("wav"))return"wav";if(t.includes("ogg"))return"ogg";
+ if(t.includes("webm"))return"webm";if(t.includes("mp4"))return"m4a";return"audio"}
+function slugTitle(){const t=(settings().title||"narasi").toLowerCase()
+ .replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,60);return t||"narasi"}
+function downloadBlob(blob,name){const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function downloadFullNarration(){
+ const ready=state.scenes.filter(s=>s.audioBlob);
+ if(!ready.length){setStatus("Tiada narasi sebenar untuk dimuat turun — jana video/suara dahulu (suara pelayar pratonton tidak boleh dimuat turun).");return}
+ const btn=$("dlNarasi");btn.disabled=true;
+ try{
+  setStatus("Menggabung narasi "+ready.length+" adegan jadi WAV…");
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const actx=new AC();const rate=44100,gap=Math.round(rate*0.35);
+  const parts=[];
+  for(const sc of ready){
+   const buf=await actx.decodeAudioData(await sc.audioBlob.arrayBuffer());
+   const len=Math.ceil(buf.duration*rate);
+   const off=new OfflineAudioContext(1,len,rate);
+   const src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();
+   const rendered=await off.startRendering();
+   parts.push(rendered.getChannelData(0));
+  }
+  await actx.close().catch(()=>{});
+  const total=parts.reduce((a,p)=>a+p.length,0)+gap*(parts.length-1);
+  const pcm=new Float32Array(total);let o=0;
+  parts.forEach((p,i)=>{pcm.set(p,o);o+=p.length+(i<parts.length-1?gap:0)});
+  const blob=pcmToWavBlob(pcm,rate);
+  downloadBlob(blob,"narasi-"+slugTitle()+".wav");
+  const skipped=state.scenes.length-ready.length;
+  setStatus("Narasi penuh dimuat turun: "+ready.length+" adegan, "+(total/rate).toFixed(1)+" saat, "+(blob.size/1048576).toFixed(1)+" MB WAV"+(skipped?". "+skipped+" adegan dilangkau (tiada audio sebenar).":"."));
+ }catch(e){setStatus("Muat turun narasi gagal: "+e.message)}
+ finally{btn.disabled=false}
+}
+$("dlNarasi").onclick=downloadFullNarration;
 $("dlScript").onclick=()=>download("skrip-studio-iris.txt",
  settings().title+"\n\n"+state.scenes.map((s,i)=>`[${i+1}] ${s.heading}\n${s.narration}`).join("\n\n"),"text/plain");
 $("dlSrt").onclick=()=>{

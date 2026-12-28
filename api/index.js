@@ -1,4 +1,4 @@
-// Studio IRIS v1.3 (Vercel) — fungsi serverless menggantikan api.php kliacustoms.
+// Studio IRIS v1.4 (Vercel) — fungsi serverless menggantikan api.php kliacustoms.
 // Proksi ke upstream TETAP sahaja: text/image.pollinations.ai,
 // jarvis-voice-3uj8.onrender.com, api.elevenlabs.io. Tiada URL bebas
 // pengguna (bukan open proxy / SSRF), tiada data disimpan, tiada debug.
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
 
   if (action === "ping") {
     res.setHeader("Access-Control-Allow-Origin", "*");
-    return sendJson(res, 200, { ok: true, app: "Studio IRIS", version: "1.3" });
+    return sendJson(res, 200, { ok: true, app: "Studio IRIS", version: "1.4" });
   }
 
   if (action === "image") {
