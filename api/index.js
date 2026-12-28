@@ -1,4 +1,4 @@
-// Studio IRIS v1.4 (Vercel) — fungsi serverless menggantikan api.php kliacustoms.
+// Studio IRIS v1.5 (Vercel) — fungsi serverless menggantikan api.php kliacustoms.
 // Proksi ke upstream TETAP sahaja: text/image.pollinations.ai,
 // jarvis-voice-3uj8.onrender.com, api.elevenlabs.io. Tiada URL bebas
 // pengguna (bukan open proxy / SSRF), tiada data disimpan, tiada debug.
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
 
   if (action === "ping") {
     res.setHeader("Access-Control-Allow-Origin", "*");
-    return sendJson(res, 200, { ok: true, app: "Studio IRIS", version: "1.4" });
+    return sendJson(res, 200, { ok: true, app: "Studio IRIS", version: "1.5" });
   }
 
   if (action === "image") {
@@ -96,6 +96,31 @@ export default async function handler(req, res) {
   }
   action = typeof inn.action === "string" ? inn.action : "";
 
+
+  if (action === "ideas") {
+    const topic = clean(inn.topic, 120);
+    const nuance = clean(inn.nuance ?? "Malaysia", 80);
+    let mode = typeof inn.mode === "string" ? inn.mode : "fakta";
+    if (!["cerita", "fakta", "tahukah"].includes(mode)) mode = "fakta";
+    if (!topic) return sendJson(res, 400, { ok: false, error: "Topik kosong." });
+    const prompt =
+      `Cadangkan 8 tajuk video narasi Bahasa Melayu Malaysia baku tentang topik: "${topic}". ` +
+      `Mod: ${mode}. Nuansa: ${nuance}. Tajuk menarik untuk YouTube/TikTok, sebahagian bernombor (cth "7 Fakta..."), ` +
+      "tiada clickbait melampau, tiada dakwaan palsu. Balas HANYA JSON array 8 string, tanpa markdown.";
+    const up = "https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai";
+    const { status, data } = await fetchUp(up, { timeout: 40000 });
+    const text = data ? data.toString("utf8").trim() : "";
+    if (status < 200 || status >= 300 || !text)
+      return sendJson(res, 502, { ok: false, fallback: true, error: "Servis AI percuma tidak membalas." });
+    const a = text.indexOf("["), b = text.lastIndexOf("]");
+    if (a < 0 || b <= a) return sendJson(res, 502, { ok: false, fallback: true, error: "Cadangan AI tidak dalam format JSON." });
+    let arr; try { arr = JSON.parse(text.slice(a, b + 1)); } catch (e) { arr = null; }
+    if (!Array.isArray(arr)) return sendJson(res, 502, { ok: false, fallback: true, error: "Cadangan AI tidak sah." });
+    const ideas = arr.filter((x) => typeof x === "string").map((x) => clean(x, 120)).filter(Boolean).slice(0, 8);
+    if (!ideas.length) return sendJson(res, 502, { ok: false, fallback: true, error: "Cadangan AI kosong." });
+    return sendJson(res, 200, { ok: true, ideas });
+  }
+
   if (action === "script") {
     const title = clean(inn.title, 120);
     const channel = clean(inn.channel ?? "drfendi studio", 60);
@@ -106,7 +131,7 @@ export default async function handler(req, res) {
     if (!["formal", "santai"].includes(lang)) lang = "santai";
     let scenes = parseInt(inn.scenes ?? 8, 10);
     if (!Number.isFinite(scenes)) scenes = 8;
-    scenes = Math.min(20, Math.max(4, scenes));
+    scenes = Math.min(20, Math.max(2, scenes));
     if (!title) return sendJson(res, 400, { ok: false, error: "Tajuk kosong." });
 
     const modeText =

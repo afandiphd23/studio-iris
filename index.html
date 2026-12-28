@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio IRIS v1.4 — Video Narasi Automatik · drfendi studio</title>
+<title>Studio IRIS v1.5 — Video Narasi Automatik · drfendi studio</title>
 <meta name="description" content="Studio IRIS: taip tajuk, jana skrip, gambar, suara, thumbnail dan render video narasi automatik dalam Bahasa Melayu.">
 <script>try{var _t=localStorage.getItem("studioIrisTheme");if(["iris","siang","senja","lautan","hutan","ros"].indexOf(_t)>=0)document.documentElement.dataset.theme=_t}catch(e){}</script>
 <style>
@@ -63,7 +63,7 @@ a{color:var(--accent2)}video{width:100%;border-radius:12px;background:#000}
 </style>
 </head>
 <body>
-<header><h1>Studio <span class="iris">IRIS</span></h1><span class="ver">v1.4</span><span class="muted">drfendi studio · Vercel</span><div class="theme-picker" role="group" aria-label="Pilihan tema"><span class="tp-label">Tema</span>
+<header><h1>Studio <span class="iris">IRIS</span></h1><span class="ver">v1.5</span><span class="muted">drfendi studio · Vercel</span><div class="theme-picker" role="group" aria-label="Pilihan tema"><span class="tp-label">Tema</span>
 <button class="theme-btn" type="button" data-theme-choice="iris" aria-pressed="true" title="Tema Iris Gelap"><span class="dot" style="background:linear-gradient(135deg,#0b1220 55%,#f2b63c)"></span>Iris Gelap</button>
 <button class="theme-btn" type="button" data-theme-choice="siang" aria-pressed="false" title="Tema Siang"><span class="dot" style="background:linear-gradient(135deg,#ffffff 55%,#d98a00)"></span>Siang</button>
 <button class="theme-btn" type="button" data-theme-choice="senja" aria-pressed="false" title="Tema Senja"><span class="dot" style="background:linear-gradient(135deg,#2b1838 55%,#ff9a3c)"></span>Senja</button>
@@ -78,6 +78,7 @@ a{color:var(--accent2)}video{width:100%;border-radius:12px;background:#000}
 <h2>1 · Tajuk &amp; Tetapan</h2>
 <label for="title">Tajuk video</label>
 <input id="title" value="8 Fakta Unik Tentang Bunga" maxlength="120">
+<div class="controls"><button id="cadangTajuk" type="button">💡 Cadang Tajuk AI</button><span class="muted" id="ideaStatus"></span></div><div id="ideaList" class="controls"></div>
 <div class="row">
 <div><label for="mode">Mod</label><select id="mode">
 <option value="tahukah" selected>Tahukah Kamu (bernombor)</option>
@@ -99,7 +100,7 @@ a{color:var(--accent2)}video{width:100%;border-radius:12px;background:#000}
 <option>3D</option><option>Kartun</option><option>Blok 3D</option><option>Stickman</option></select></div>
 </div>
 <div class="row">
-<div><label for="sceneCount">Bilangan adegan (4–20)</label><input id="sceneCount" type="number" min="4" max="20" value="8"></div>
+<div><label for="sceneCount">Bilangan adegan (2–20)</label><input id="sceneCount" type="number" min="2" max="20" value="8"></div>
 <div><label for="frames">Bingkai foto / adegan</label><select id="frames">
 <option>1</option><option selected>2</option><option>3</option></select></div>
 </div>
@@ -144,7 +145,10 @@ a{color:var(--accent2)}video{width:100%;border-radius:12px;background:#000}
 <label><input type="checkbox" id="fxGrain" checked> Film grain</label>
 <label><input type="checkbox" id="fxAtmo" checked> Atmosfera</label>
 <label><input type="checkbox" id="fxTrans" checked> Transisi</label>
+<label><input type="checkbox" id="fxWatermark" checked> Watermark drfendi studio</label>
 </div>
+<div class="row"><div><label for="capSize">Saiz sari kata</label><select id="capSize"><option value="0.8">Kecil</option><option value="1" selected>Sederhana</option><option value="1.3">Besar</option></select></div>
+<div><label for="capColor">Warna highlight karaoke</label><select id="capColor"><option value="#f2b63c" selected>Emas</option><option value="#38c6d9">Cyan</option><option value="#ff6b9d">Ros</option><option value="#3ddc97">Hijau</option></select></div></div>
 <label for="camMove">Gerakan kamera</label>
 <select id="camMove"><option value="zoom" selected>Zoom perlahan</option>
 <option value="pan">Pan</option><option value="wiggle">Goyang kamera</option><option value="static">Statik</option></select>
@@ -235,10 +239,10 @@ a{color:var(--accent2)}video{width:100%;border-radius:12px;background:#000}
 </div>
 </div>
 
-<div class="panel"><h2>Adegan</h2><div id="scenes"><p class="muted">Belum ada adegan. Tekan JANA VIDEO.</p></div></div>
+<div class="panel"><h2>Adegan</h2><div class="controls"><button id="addScene" type="button">➕ Tambah Adegan Manual</button><span class="muted" id="draftStatus"></span></div><div id="scenes"><p class="muted">Belum ada adegan. Tekan JANA VIDEO.</p></div></div>
 </section>
 </main>
-<footer>Studio IRIS v1.4 · drfendi studio · Skrip/gambar: Pollinations percuma (had kadar, fallback dilabel) · Suara: jarvis-voice Osman/Yasmin + Rojak Kuih oleh Suarify (Apache-2.0, aset dibundle sama domain; model 9M dari kliacustoms/HF) · Projek: localStorage pelayar sahaja.</footer>
+<footer>Studio IRIS v1.5 · drfendi studio · Skrip/gambar: Pollinations percuma (had kadar, fallback dilabel) · Suara: jarvis-voice Osman/Yasmin + Rojak Kuih oleh Suarify (Apache-2.0, aset dibundle sama domain; model 9M dari kliacustoms/HF) · Projek: localStorage pelayar sahaja.</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -246,11 +250,11 @@ const state={scenes:[],playing:false,stopFlag:false,musicUrl:null,sourceLabel:""
 const STYLE_EN={"Realistik Kamera":"photorealistic camera photo, natural light","Kamera iPhone":"shot on iPhone, crisp mobile photography","Kamera Samsung":"shot on Samsung phone, vivid mobile photography","3D":"3D render, Pixar-like lighting, detailed","Kartun":"colorful cartoon illustration","Blok 3D":"voxel block 3D game style","Stickman":"minimal stickman drawing, white background"};
 function setStatus(t){$("status").textContent=t}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function settings(){return{title:$("title").value.trim(),mode:$("mode").value,platform:$("platform").value,channel:$("channel").value.trim()||"drfendi studio",nuance:$("nuance").value.trim()||"Malaysia",lang:$("lang").value,imgStyle:$("imgStyle").value,sceneCount:Math.max(4,Math.min(20,parseInt($("sceneCount").value)||8)),frames:parseInt($("frames").value),voice:$("voice").value,kuihSize:$("kuihSize").value,tone:$("tone").value}}
+function settings(){return{title:$("title").value.trim(),mode:$("mode").value,platform:$("platform").value,channel:$("channel").value.trim()||"drfendi studio",nuance:$("nuance").value.trim()||"Malaysia",lang:$("lang").value,imgStyle:$("imgStyle").value,sceneCount:Math.max(2,Math.min(20,parseInt($("sceneCount").value)||8)),frames:parseInt($("frames").value),voice:$("voice").value,kuihSize:$("kuihSize").value,tone:$("tone").value}}
 function dims(){const p=$("platform").value;return p==="9:16"?[720,1280]:p==="1:1"?[1024,1024]:[1280,720]}
 function applyDims(){const[w,h]=dims();const c=$("stage");c.width=w;c.height=h;drawScene(0,0)}
 $("platform").addEventListener("change",applyDims);
-$("title").addEventListener("input",()=>{const m=$("title").value.match(/\b(\d{1,2})\b/);if(m){const n=parseInt(m[1]);if(n>=4&&n<=20)$("sceneCount").value=n}updateSuno()});
+$("title").addEventListener("input",()=>{const m=$("title").value.match(/\b(\d{1,2})\b/);if(m){const n=parseInt(m[1]);if(n>=2&&n<=20)$("sceneCount").value=n}updateSuno()});
 function updateSuno(){const s=settings();$("sunoPrompt").value=`Instrumental background music for a ${s.mode==="cerita"?"story":"facts"} narration video titled "${s.title}", ${s.nuance} nuance, warm cinematic, gentle piano and strings, no vocals, loopable, low volume under voiceover`}
 ["mode","nuance"].forEach(id=>$(id).addEventListener("change",updateSuno));
 $("copySuno").onclick=()=>{navigator.clipboard.writeText($("sunoPrompt").value);setStatus("Prompt Suno disalin.")};
@@ -546,6 +550,43 @@ $("generateBtn").onclick=async()=>{
  }finally{$("generateBtn").disabled=false;$("prog").hidden=true}
 };
 
+
+function renumberScenes(){let n=0;state.scenes.forEach(sc=>{sc.num=sc.kind==="scene"?++n:0})}
+const DRAFT="studioIris.draft.v1";
+function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({settings:settings(),
+ scenes:state.scenes.map(sc=>({kind:sc.kind,heading:sc.heading,narration:sc.narration,imagePrompt:sc.imagePrompt})),
+ savedAt:new Date().toISOString()}));
+ const d=$("draftStatus");if(d)d.textContent="Draf auto-simpan "+new Date().toLocaleTimeString("ms-MY")}catch(e){}}
+function restoreDraft(){try{const p=JSON.parse(localStorage.getItem(DRAFT));if(!p||!p.scenes||!p.scenes.length)return false;
+ const s=p.settings;$("title").value=s.title;$("mode").value=s.mode;$("platform").value=s.platform;
+ $("channel").value=s.channel;$("nuance").value=s.nuance;$("lang").value=s.lang;$("imgStyle").value=s.imgStyle;
+ $("sceneCount").value=s.sceneCount;$("frames").value=s.frames;$("voice").value=s.voice;if(s.kuihSize)$("kuihSize").value=s.kuihSize;$("tone").value=s.tone;
+ state.scenes=p.scenes.map(sc=>({...sc,images:[proceduralImage(sc.heading,1)],audioBlob:null,audioUrl:null,
+  voiceLabel:"Draf dipulih — gambar/suara perlu dijana semula"}));
+ renumberScenes();renderSceneCards();updateMeta();makeThumb();
+ setStatus("Draf terakhir dipulih ("+state.scenes.length+" adegan). Gambar dan audio tidak disimpan — jana semula pada kad atau JANA VIDEO.");
+ return true}catch(e){return false}}
+async function cadangTajuk(){
+ const s=settings();const btn=$("cadangTajuk");btn.disabled=true;
+ $("ideaStatus").textContent="Meminta cadangan tajuk AI…";
+ const topic=s.title.replace(/^\d+\s*/,"").trim()||"fakta menarik Malaysia";
+ let ideas=null,src="AI (Pollinations percuma)";
+ try{
+  const r=await fetch("api",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action:"ideas",topic,mode:s.mode,nuance:s.nuance})});
+  const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||r.status);
+  ideas=j.ideas;
+ }catch(e){src="templat tempatan (AI gagal: "+e.message+")";
+  ideas=["7 Fakta Unik Tentang "+topic,"Tahukah Kamu? Rahsia "+topic,"5 Perkara Mengejutkan Tentang "+topic,
+   "Kisah Di Sebalik "+topic,"8 Fakta Yang Ramai Tak Tahu Tentang "+topic,topic+": Dari Awal Hingga Kini",
+   "6 Mitos Dan Fakta Tentang "+topic,"Kenapa "+topic+" Sangat Istimewa?"];}
+ $("ideaStatus").textContent="Cadangan "+src+" — klik untuk guna:";
+ $("ideaList").innerHTML=ideas.map(t=>`<button type="button" class="idea-chip">${esc(t)}</button>`).join("");
+ $("ideaList").querySelectorAll(".idea-chip").forEach((b,i)=>b.onclick=()=>{
+  $("title").value=ideas[i];$("title").dispatchEvent(new Event("input"));updateSuno();saveDraft();
+  setStatus("Tajuk dipilih: "+ideas[i])});
+ btn.disabled=false;
+}
 function renderSceneCards(){
  const box=$("scenes");if(!state.scenes.length){box.innerHTML='<p class="muted">Belum ada adegan.</p>';return}
  box.innerHTML=state.scenes.map((sc,i)=>`<div class="scene">
@@ -560,11 +601,24 @@ function renderSceneCards(){
    <button type="button" data-act="dlaudio" data-i="${i}" ${sc.audioBlob?"":"disabled"}>⬇ Audio Adegan</button>
    <button type="button" data-act="reimg" data-i="${i}">Jana Semula Gambar</button>
    <button type="button" data-act="jump" data-i="${i}">Lihat di Pratonton</button>
+   <button type="button" data-act="up" data-i="${i}" ${i===0?"disabled":""}>⬆ Naik</button>
+   <button type="button" data-act="down" data-i="${i}" ${i===state.scenes.length-1?"disabled":""}>⬇ Turun</button>
+   <button type="button" data-act="dup" data-i="${i}">⧉ Salin Adegan</button>
+   <button type="button" data-act="del" data-i="${i}">🗑 Padam</button>
+   <label class="muted" style="cursor:pointer">🖼 Gambar sendiri<input type="file" accept="image/*" data-up="${i}" hidden></label>
+   <button type="button" data-act="dlimg" data-i="${i}" ${sc.images.length?"":"disabled"}>⬇ Gambar</button>
   </div></div>`).join("");
- box.querySelectorAll(".nar").forEach(t=>t.onchange=()=>{state.scenes[+t.dataset.i].narration=t.value;state.scenes[+t.dataset.i].voiceLabel="Narasi diubah — jana semula suara";renderSceneCards()});
- box.querySelectorAll(".iprompt").forEach(t=>t.onchange=()=>state.scenes[+t.dataset.i].imagePrompt=t.value);
+ box.querySelectorAll(".nar").forEach(t=>t.onchange=()=>{state.scenes[+t.dataset.i].narration=t.value;state.scenes[+t.dataset.i].voiceLabel="Narasi diubah — jana semula suara";renderSceneCards();saveDraft()});
+ box.querySelectorAll(".iprompt").forEach(t=>t.onchange=()=>{state.scenes[+t.dataset.i].imagePrompt=t.value;saveDraft()});
+ box.querySelectorAll("input[data-up]").forEach(inp=>inp.onchange=()=>{const f=inp.files[0];if(!f)return;const i2=+inp.dataset.up;
+  const rd=new FileReader();rd.onload=()=>{state.scenes[i2].images=[rd.result];imgCache.delete(rd.result);renderSceneCards();drawScene(i2,0);setStatus("Gambar sendiri dipakai untuk adegan "+(i2+1)+".")};rd.readAsDataURL(f)});
  box.querySelectorAll("button[data-act]").forEach(b=>b.onclick=async()=>{
   const i=+b.dataset.i,sc=state.scenes[i];
+  if(b.dataset.act==="up"&&i>0){[state.scenes[i-1],state.scenes[i]]=[state.scenes[i],state.scenes[i-1]];renumberScenes();renderSceneCards();saveDraft()}
+  if(b.dataset.act==="down"&&i<state.scenes.length-1){[state.scenes[i+1],state.scenes[i]]=[state.scenes[i],state.scenes[i+1]];renumberScenes();renderSceneCards();saveDraft()}
+  if(b.dataset.act==="dup"){const c={...sc,images:[...sc.images],audioBlob:sc.audioBlob,audioUrl:sc.audioUrl};state.scenes.splice(i+1,0,c);renumberScenes();renderSceneCards();saveDraft();setStatus("Adegan "+(i+1)+" disalin.")}
+  if(b.dataset.act==="del"){if(confirm("Padam adegan "+(i+1)+" ("+sc.heading+")?")){state.scenes.splice(i,1);renumberScenes();renderSceneCards();saveDraft();setStatus("Adegan dipadam. Baki "+state.scenes.length+" adegan.")}}
+  if(b.dataset.act==="dlimg"&&sc.images.length){const a=document.createElement("a");a.href=sc.images[0];a.download="gambar-adegan-"+(i+1)+"-"+slugTitle()+".png";a.click();setStatus("Gambar adegan "+(i+1)+" dimuat turun.")}
   if(b.dataset.act==="jump")drawScene(i,0);
   if(b.dataset.act==="dlaudio"){if(sc.audioBlob){downloadBlob(sc.audioBlob,"narasi-adegan-"+(i+1)+"-"+slugTitle()+"."+audioExt(sc.audioBlob));setStatus("Audio adegan "+(i+1)+" dimuat turun ("+audioExt(sc.audioBlob).toUpperCase()+").")}else setStatus("Adegan "+(i+1)+" belum ada audio sebenar — jana suara dahulu.")}
   if(b.dataset.act==="voice"){if(sc.audioUrl)new Audio(sc.audioUrl).play();else speakBrowser(sc.narration)}
@@ -603,18 +657,18 @@ async function drawScene(idx,prog){
   x.fillStyle="#1a1200";x.textAlign="center";x.font=`900 ${bh*.58}px system-ui`;
   x.fillText("NOMBOR "+sc.num,W*.04+bw/2,H*.04+bh*.72);
  }
- x.fillStyle="rgba(255,255,255,.85)";x.textAlign="right";x.font=`italic ${Math.max(16,W/46)}px system-ui`;
- x.fillText("drfendi studio",W*.97,H*.055);
+ if($("fxWatermark").checked){x.fillStyle="rgba(255,255,255,.85)";x.textAlign="right";x.font=`italic ${Math.max(16,W/46)}px system-ui`;
+ x.fillText("drfendi studio",W*.97,H*.055);}
  if($("fxKaraoke").checked){
   const words=sc.narration.split(/\s+/);const upto=Math.max(1,Math.floor(prog*words.length));
-  const fs=Math.max(24,W/30);x.font=`800 ${fs}px system-ui`;x.textAlign="center";
+  const fs=Math.max(20,W/30*parseFloat($("capSize").value||"1"));x.font=`800 ${fs}px system-ui`;x.textAlign="center";
   // papar tingkap 9 perkataan sekitar perkataan semasa
   const start=Math.max(0,Math.min(words.length-9,upto-5));
   const slice=words.slice(start,start+9);
   const widths=slice.map(wd=>x.measureText(wd+" ").width);const total=widths.reduce((a,b)=>a+b,0);
   let cx=W/2-total/2;const cy=H*.92;
   x.fillStyle="rgba(0,0,0,.55)";x.beginPath();x.roundRect(W/2-total/2-16,cy-fs*1.25,total+32,fs*1.7,14);x.fill();
-  slice.forEach((wd,k)=>{x.fillStyle=(start+k)<upto?"#f2b63c":"#ffffff";x.textAlign="left";
+  slice.forEach((wd,k)=>{x.fillStyle=(start+k)<upto?$("capColor").value:"#ffffff";x.textAlign="left";
    x.shadowColor="#000";x.shadowBlur=6;x.fillText(wd,cx,cy);x.shadowBlur=0;cx+=widths[k]});
  }
 }
@@ -886,7 +940,16 @@ document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("
 applyTheme(document.documentElement.dataset.theme||"iris",false);
 
 /* init */
+$("cadangTajuk").onclick=cadangTajuk;
+$("addScene").onclick=()=>{state.scenes.push({kind:"scene",heading:"Adegan baharu",narration:"Tulis narasi adegan ini di sini.",
+ imagePrompt:"cinematic scene, Malaysia",images:[proceduralImage("Adegan baharu",state.scenes.length+1)],
+ audioBlob:null,audioUrl:null,voiceLabel:"Adegan manual — jana suara pada kad ini"});
+ renumberScenes();renderSceneCards();saveDraft();setStatus("Adegan manual ditambah. Jumlah "+state.scenes.length+" adegan.")};
+["title","channel","nuance"].forEach(id=>$(id).addEventListener("input",saveDraft));
+["mode","platform","lang","imgStyle","sceneCount","frames","voice","kuihSize","tone","capSize","capColor"].forEach(id=>$(id).addEventListener("change",()=>{saveDraft();drawScene(0,0)}));
+$("fxWatermark").addEventListener("change",()=>drawScene(0,0));
 updateSuno();updateMeta();refreshProjectList();applyDims();makeThumb();
+const draftRestored=restoreDraft();
 fetch("api?action=ping").then(r=>r.json()).then(j=>{
  if(j.ok)setStatus("Sedia. Studio IRIS v"+j.version+" — taip tajuk dan tekan JANA VIDEO.");
 }).catch(()=>setStatus("Sedia (semakan server tidak membalas — jika dibuka sebagai fail tempatan, fungsi serverless tidak berjalan; di Vercel ia sepatutnya berfungsi)."));
