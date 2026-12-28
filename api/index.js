@@ -116,7 +116,7 @@ export default async function handler(req, res) {
     if (a < 0 || b <= a) return sendJson(res, 502, { ok: false, fallback: true, error: "Cadangan AI tidak dalam format JSON." });
     let arr; try { arr = JSON.parse(text.slice(a, b + 1)); } catch (e) { arr = null; }
     if (!Array.isArray(arr)) return sendJson(res, 502, { ok: false, fallback: true, error: "Cadangan AI tidak sah." });
-    const ideas = arr.filter((x) => typeof x === "string").map((x) => clean(x, 120)).filter(Boolean).slice(0, 8);
+    const ideas = arr.filter((x) => typeof x === "string").map((x) => clean(x, 120).replace(/^\d+[.)]\s*/, "")).filter(Boolean).slice(0, 8);
     if (!ideas.length) return sendJson(res, 502, { ok: false, fallback: true, error: "Cadangan AI kosong." });
     return sendJson(res, 200, { ok: true, ideas });
   }
