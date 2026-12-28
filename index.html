@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio IRIS v1.1 — Video Narasi Automatik · drfendi studio</title>
+<meta name="description" content="Studio IRIS: taip tajuk, jana skrip, gambar, suara, thumbnail dan render video narasi automatik dalam Bahasa Melayu.">
+<style>
+:root{--bg:#0b1220;--panel:#131e33;--panel2:#182740;--line:#2a3d63;--text:#eef3ff;--muted:#a9b8d6;--accent:#f2b63c;--accent2:#38c6d9;--good:#3ddc97;--bad:#ff7a7a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1d335c,var(--bg));color:var(--text)}
+header{padding:18px 20px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+h1{margin:0;font-size:30px;letter-spacing:.5px}h1 .iris{color:var(--accent)}
+.ver{background:var(--accent);color:#1a1200;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
+.sub{color:var(--muted);margin:4px 20px 14px}
+main{display:grid;grid-template-columns:380px 1fr;gap:16px;padding:0 20px 30px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:17px;color:var(--accent2)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit}
+textarea{min-height:64px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent2)}button:disabled{opacity:.45;cursor:not-allowed}
+.big{background:var(--accent);color:#1a1200;font-weight:800;border:none;width:100%;padding:13px;font-size:16px;margin-top:14px}
+.gold{background:var(--accent);color:#1a1200;font-weight:700;border:none}
+.checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:6px}
+.checks label{display:flex;gap:6px;align-items:center;margin:0;color:var(--text)}
+.checks input{width:auto}
+#status{white-space:pre-wrap;background:#0d1730;border:1px solid var(--line);border-radius:9px;padding:10px;min-height:44px;font-size:14px}
+progress{width:100%;height:14px}
+#stageWrap{background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+canvas#stage{width:100%;display:block;background:#000}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.muted{color:var(--muted);font-size:13px}.note{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:6px 10px;margin-top:10px;background:#0d1730}
+.scene{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--panel2)}
+.scene h3{margin:0 0 8px;font-size:15px}
+.badge{background:var(--accent2);color:#00222a;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-right:6px}
+.scene img{width:100%;max-height:220px;object-fit:cover;border-radius:9px;background:#000}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}
+.thumbs img{max-height:110px}
+footer{color:var(--muted);padding:0 20px 26px;font-size:13px}
+a{color:var(--accent2)}video{width:100%;border-radius:12px;background:#000}
+</style>
+</head>
+<body>
+<header><h1>Studio <span class="iris">IRIS</span></h1><span class="ver">v1.1</span><span class="muted">drfendi studio · Vercel</span></header>
+<p class="sub">Taip tajuk sahaja — Studio IRIS jana skrip, gambar setiap adegan, suara Bahasa Melayu, sari kata karaoke, thumbnail dan render video. Tanpa log masuk, tanpa API key, tanpa langganan. Projek disimpan dalam pelayar ini sahaja (localStorage), bukan di server.</p>
+<main>
+<section>
+<div class="panel">
+<h2>1 · Tajuk &amp; Tetapan</h2>
+<label for="title">Tajuk video</label>
+<input id="title" value="8 Fakta Unik Tentang Bunga" maxlength="120">
+<div class="row">
+<div><label for="mode">Mod</label><select id="mode">
+<option value="tahukah" selected>Tahukah Kamu (bernombor)</option>
+<option value="fakta">Fakta</option><option value="cerita">Cerita</option></select></div>
+<div><label for="platform">Platform / nisbah</label><select id="platform">
+<option value="16:9" selected>YouTube 16:9</option>
+<option value="9:16">Facebook / TikTok / Reels 9:16</option>
+<option value="1:1">Instagram 1:1</option></select></div>
+</div>
+<div class="row">
+<div><label for="channel">Nama saluran</label><input id="channel" value="drfendi studio" maxlength="60"></div>
+<div><label for="nuance">Nuansa</label><input id="nuance" value="Malaysia" maxlength="80"></div>
+</div>
+<div class="row">
+<div><label for="lang">Gaya bahasa</label><select id="lang">
+<option value="santai" selected>Santai</option><option value="formal">Formal</option></select></div>
+<div><label for="imgStyle">Gaya gambar</label><select id="imgStyle">
+<option>Realistik Kamera</option><option>Kamera iPhone</option><option>Kamera Samsung</option>
+<option>3D</option><option>Kartun</option><option>Blok 3D</option><option>Stickman</option></select></div>
+</div>
+<div class="row">
+<div><label for="sceneCount">Bilangan adegan (4–20)</label><input id="sceneCount" type="number" min="4" max="20" value="8"></div>
+<div><label for="frames">Bingkai foto / adegan</label><select id="frames">
+<option>1</option><option selected>2</option><option>3</option></select></div>
+</div>
+<div class="row">
+<div><label for="voice">Suara</label><select id="voice">
+<optgroup label="Neural jarvis-voice (BM)">
+<option value="yasmin" selected>Perempuan — Yasmin</option>
+<option value="osman">Lelaki — Osman</option></optgroup>
+<optgroup label="Rojak Kuih (dalam pelayar)">
+<option value="kuih:yana">Rojak Yana — wanita</option>
+<option value="kuih:yazir">Rojak Yazir — lelaki</option>
+<option value="kuih:yeeling">Rojak Yeeling — wanita</option>
+<option value="kuih:yiklun">Rojak Yiklun — lelaki</option>
+<option value="kuih:yamini">Rojak Yamini — wanita</option>
+<option value="kuih:yogesh">Rojak Yogesh — lelaki</option>
+<option value="kuih:yashini">Rojak Yashini — wanita (+Tamil)</option>
+<option value="kuih:yogeshan">Rojak Yogeshan — wanita (+Tamil)</option></optgroup>
+<optgroup label="Gemini — key sendiri (pilihan)">
+<option value="gemini:Kore">Gemini Kore — wanita</option>
+<option value="gemini:Puck">Gemini Puck — lelaki</option>
+<option value="gemini:Charon">Gemini Charon — lelaki</option>
+<option value="gemini:Fenrir">Gemini Fenrir — lelaki</option>
+<option value="gemini:Aoede">Gemini Aoede — wanita</option></optgroup>
+<optgroup label="ElevenLabs — key sendiri (pilihan)" id="elevenVoices">
+<option value="eleven:pNInz6obpgDQGcFmaJgB">ElevenLabs Adam</option>
+<option value="eleven:EXAVITQu4vr4xnSDxMaL">ElevenLabs Sarah</option>
+<option value="eleven:JBFqnCBsd6RMkjVDRZzb">ElevenLabs George</option>
+<option value="eleven:cgSgspJ2msm6clMCkdW9">ElevenLabs Jessica</option>
+</optgroup>
+</select></div>
+<div><label for="kuihSize">Saiz model Rojak</label><select id="kuihSize">
+<option value="fast" selected>Fast (~1 MB / suara)</option>
+<option value="9m">9M (~9.3 MB / suara)</option></select></div>
+</div>
+<div class="row">
+<div><label for="tone">Nada</label><select id="tone">
+<option>Santai</option><option>Formal</option><option>Bersemangat</option></select></div>
+</div>
+<label>Kesan &amp; gerakan kamera</label>
+<div class="checks">
+<label><input type="checkbox" id="fxKaraoke" checked> Sari kata karaoke</label>
+<label><input type="checkbox" id="fxGrain" checked> Film grain</label>
+<label><input type="checkbox" id="fxAtmo" checked> Atmosfera</label>
+<label><input type="checkbox" id="fxTrans" checked> Transisi</label>
+</div>
+<label for="camMove">Gerakan kamera</label>
+<select id="camMove"><option value="zoom" selected>Zoom perlahan</option>
+<option value="pan">Pan</option><option value="wiggle">Goyang kamera</option><option value="static">Statik</option></select>
+<button class="big" id="generateBtn" type="button">JANA VIDEO</button>
+<div class="note">Skrip dan gambar guna servis AI percuma tanpa key (Pollinations) melalui server ini — ia ada had kadar dan kadang-kadang perlahan/gagal. Jika gagal, Studio IRIS guna <b>templat tempatan</b> dan <b>visual prosedural</b>, dan labelnya dipaparkan dengan jujur. Suara Neural guna servis jarvis-voice (Osman/Yasmin). Suara <b>Rojak Kuih</b> disintesis dalam pelayar ini — kali pertama dipilih ia memuat turun enjin + kamus <b>~23 MB</b> dari domain ini sendiri, tambah model Fast ~1 MB (dibundle sama domain) atau 9M ~9.3 MB (diambil dari kliacustoms.net/Hugging Face — mungkin gagal rentas asal, guna Fast jika gagal); teks tidak dihantar ke server dan audio Rojak masuk pratonton serta render eksport. Skrip Tamil hanya Yashini/Yogeshan. Jika suara gagal, suara pelayar hanya untuk pratonton dan <b>tidak masuk eksport</b>.</div>
+</div>
+
+<div class="panel">
+<h2>2 · Muzik Latar</h2>
+<div class="checks"><label><input type="checkbox" id="synthMusic" checked> Muzik synth terbina dalam</label></div>
+<label for="musicFile">Atau muat naik MP3 sendiri</label>
+<input id="musicFile" type="file" accept="audio/*">
+<label for="musicVol">Volume muzik</label>
+<input id="musicVol" type="range" min="0" max="100" value="18">
+<label>Prompt Suno (salin, jana di Suno, muat naik MP3 di atas)</label>
+<textarea id="sunoPrompt" readonly></textarea>
+<button id="copySuno" type="button">Salin Prompt Suno</button>
+</div>
+
+<div class="panel">
+<h2>3 · Tetapan API (pilihan — key sendiri)</h2>
+<p class="muted">Tidak wajib. Enjin Percuma (Osman/Yasmin) kekal lalai dan app berfungsi penuh tanpa key. Jika Dr isi key Gemini/ElevenLabs, kos/kredit ditolak dari akaun Dr sendiri. Key disimpan dalam <b>localStorage pelayar ini sahaja</b> — tidak dihantar atau disimpan di hosting, tidak masuk kod. Fetch dibuat terus dari pelayar Dr ke provider; hanya jika CORS menyekat ElevenLabs, key dihantar sekali-sekala melalui proksi serverless Vercel ke ElevenLabs sahaja dan tidak disimpan/dilog di server.</p>
+<label for="geminiKey">API key Gemini</label>
+<input id="geminiKey" type="password" autocomplete="off" placeholder="Kosong = tidak guna Gemini">
+<div class="controls">
+<button type="button" data-show="geminiKey">Tunjuk/Sembunyi</button>
+<button type="button" id="testGemini">Uji Key Gemini</button>
+<button type="button" id="delGemini">Padam Key</button>
+</div>
+<p class="muted" id="geminiKeyStatus"></p>
+<div class="checks"><label><input type="checkbox" id="geminiScript"> Guna Gemini untuk skrip bila key ada (fallback berlabel jika gagal)</label></div>
+<label for="elevenKey">API key ElevenLabs</label>
+<input id="elevenKey" type="password" autocomplete="off" placeholder="Kosong = tidak guna ElevenLabs">
+<div class="controls">
+<button type="button" data-show="elevenKey">Tunjuk/Sembunyi</button>
+<button type="button" id="testEleven">Uji Key ElevenLabs</button>
+<button type="button" id="delEleven">Padam Key</button>
+<button type="button" id="loadElevenVoices">Muat Suara Akaun ElevenLabs</button>
+</div>
+<p class="muted" id="elevenKeyStatus"></p>
+</div>
+
+<div class="panel">
+<h2>4 · Projek (pelayar ini sahaja)</h2>
+<div class="controls">
+<button id="saveProject" type="button">Simpan Projek</button>
+<select id="projectList" style="flex:1"></select>
+<button id="openProject" type="button">Buka</button>
+<button id="deleteProject" type="button">Padam</button>
+</div>
+<p class="muted">Versi hosting ini simpan projek dalam localStorage pelayar. Gambar dan audio dijana semula bila projek dibuka.</p>
+</div>
+</section>
+
+<section>
+<div class="panel">
+<h2>Pratonton</h2>
+<div id="stageWrap"><canvas id="stage" width="1280" height="720"></canvas></div>
+<div class="controls">
+<button id="playBtn" class="gold" type="button">▶ Main Pratonton</button>
+<button id="stopBtn" type="button">■ Berhenti</button>
+<button id="renderBtn" type="button">Render Video (MP4/WebM)</button>
+<span class="muted" id="playInfo"></span>
+</div>
+<progress id="prog" value="0" max="100" hidden></progress>
+<div id="status" style="margin-top:10px">Sedia. Taip tajuk dan tekan JANA VIDEO.</div>
+<div id="renderOut" style="margin-top:12px"></div>
+<p class="muted">Render berjalan dalam masa nyata mengikut tempoh video dalam pelayar ini. Jangan tutup tab semasa render.</p>
+</div>
+
+<div class="panel">
+<h2>Thumbnail, Tajuk &amp; Deskripsi</h2>
+<div class="row">
+<div><label for="thumbStyle">Gaya thumbnail</label><select id="thumbStyle">
+<option>Misteri</option><option selected>Terbongkar</option><option>Mengejutkan</option></select></div>
+<div><label>&nbsp;</label><button id="thumbBtn" type="button" style="width:100%">Jana Thumbnail 1280×720</button></div>
+</div>
+<canvas id="thumb" width="1280" height="720" style="width:100%;border-radius:12px;background:#000;margin-top:10px"></canvas>
+<div class="controls"><a id="thumbDl" href="#" download="thumbnail-studio-iris.png" hidden><button type="button">Muat Turun Thumbnail PNG</button></a></div>
+<label>Tajuk cadangan + deskripsi + hashtag</label>
+<textarea id="metaOut" style="min-height:130px" readonly></textarea>
+<div class="controls">
+<button id="copyMeta" type="button">Salin Deskripsi</button>
+<button id="dlScript" type="button">Muat Turun Skrip .txt</button>
+<button id="dlSrt" type="button">Muat Turun Sari Kata .srt</button>
+</div>
+</div>
+
+<div class="panel"><h2>Adegan</h2><div id="scenes"><p class="muted">Belum ada adegan. Tekan JANA VIDEO.</p></div></div>
+</section>
+</main>
+<footer>Studio IRIS v1.1 · drfendi studio · Skrip/gambar: Pollinations percuma (had kadar, fallback dilabel) · Suara: jarvis-voice Osman/Yasmin + Rojak Kuih oleh Suarify (Apache-2.0, aset dibundle sama domain; model 9M dari kliacustoms/HF) · Projek: localStorage pelayar sahaja.</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const state={scenes:[],playing:false,stopFlag:false,musicUrl:null,sourceLabel:""};
+const STYLE_EN={"Realistik Kamera":"photorealistic camera photo, natural light","Kamera iPhone":"shot on iPhone, crisp mobile photography","Kamera Samsung":"shot on Samsung phone, vivid mobile photography","3D":"3D render, Pixar-like lighting, detailed","Kartun":"colorful cartoon illustration","Blok 3D":"voxel block 3D game style","Stickman":"minimal stickman drawing, white background"};
+function setStatus(t){$("status").textContent=t}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function settings(){return{title:$("title").value.trim(),mode:$("mode").value,platform:$("platform").value,channel:$("channel").value.trim()||"drfendi studio",nuance:$("nuance").value.trim()||"Malaysia",lang:$("lang").value,imgStyle:$("imgStyle").value,sceneCount:Math.max(4,Math.min(20,parseInt($("sceneCount").value)||8)),frames:parseInt($("frames").value),voice:$("voice").value,kuihSize:$("kuihSize").value,tone:$("tone").value}}
+function dims(){const p=$("platform").value;return p==="9:16"?[720,1280]:p==="1:1"?[1024,1024]:[1280,720]}
+function applyDims(){const[w,h]=dims();const c=$("stage");c.width=w;c.height=h;drawScene(0,0)}
+$("platform").addEventListener("change",applyDims);
+$("title").addEventListener("input",()=>{const m=$("title").value.match(/\b(\d{1,2})\b/);if(m){const n=parseInt(m[1]);if(n>=4&&n<=20)$("sceneCount").value=n}updateSuno()});
+function updateSuno(){const s=settings();$("sunoPrompt").value=`Instrumental background music for a ${s.mode==="cerita"?"story":"facts"} narration video titled "${s.title}", ${s.nuance} nuance, warm cinematic, gentle piano and strings, no vocals, loopable, low volume under voiceover`}
+["mode","nuance"].forEach(id=>$(id).addEventListener("change",updateSuno));
+$("copySuno").onclick=()=>{navigator.clipboard.writeText($("sunoPrompt").value);setStatus("Prompt Suno disalin.")};
+$("musicFile").addEventListener("change",e=>{const f=e.target.files[0];if(f){state.musicUrl=URL.createObjectURL(f);setStatus("Muzik MP3 dimuat: "+f.name)}});
+
+/* ---------- fallback templat tempatan (dilabel) ---------- */
+function templateScenes(s){
+ const topic=s.title.replace(/^\d+\s*/,"").replace(/^(fakta|cerita|tahukah kamu)\s*/i,"");
+ const out=[{kind:"intro",heading:"Pembuka",narration:`Pernahkah anda terfikir tentang ${topic}? Halo semua, selamat datang ke saluran ${s.channel}. Jangan lupa like, komen dan subscribe supaya tidak ketinggalan kisah menarik seterusnya. Hari ini kita bincangkan ${s.title}.`,imagePrompt:`${topic}, opening scene, ${s.nuance}`}];
+ const sudut=["asal usulnya","ciri paling menariknya","sebab ia penting","fakta yang jarang diketahui","kaitannya dengan kehidupan harian","sejarah ringkasnya","kelebihan dan keunikannya","pengaruhnya kepada masyarakat","contoh yang paling terkenal","kesilapan faham yang biasa berlaku"];
+ for(let i=0;i<s.sceneCount;i++){
+  const num=s.mode==="tahukah"?`Nombor ${i+1}. `:"";
+  out.push({kind:"scene",heading:(s.mode==="tahukah"?`Nombor ${i+1}: `:"")+topic,
+   narration:`${num}Mari kita lihat ${sudut[i%sudut.length]} berkaitan ${topic}. Bahagian ini sering membuat ramai orang terkejut kerana butirannya lebih menarik daripada yang disangka. Teruskan menonton kerana selepas ini ada lagi yang lebih mengejutkan.`,
+   imagePrompt:`${topic}, ${sudut[i%sudut.length]}, ${s.nuance} setting`});
+ }
+ out.push({kind:"outro",heading:"Penutup",narration:`Itulah tadi ${s.title}. Terima kasih kerana menonton di saluran ${s.channel}. Kongsikan pendapat anda di ruangan komen, dan jumpa lagi dalam video seterusnya.`,imagePrompt:`${topic}, closing scene, warm sunset, ${s.nuance}`});
+ return out;
+}
+
+/* ---------- visual prosedural fallback ---------- */
+function proceduralImage(heading,seed){
+ const[w,h]=dims();const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+ const hues=[210,265,18,150,330,45,190,285];const hue=hues[seed%hues.length];
+ const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,`hsl(${hue},65%,22%)`);g.addColorStop(1,`hsl(${(hue+70)%360},70%,45%)`);
+ x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.globalAlpha=.25;for(let i=0;i<14;i++){x.beginPath();x.arc((seed*97+i*173)%w,(seed*61+i*131)%h,40+((i*37)%120),0,7);x.fillStyle=`hsl(${(hue+i*24)%360},80%,65%)`;x.fill()}
+ x.globalAlpha=1;x.fillStyle="rgba(0,0,0,.35)";x.fillRect(0,h*.68,w,h*.32);
+ x.fillStyle="#fff";x.textAlign="center";x.font=`800 ${Math.round(w/18)}px system-ui`;
+ wrapText(x,heading,w/2,h*.78,w*.86,w/15);
+ x.font=`italic ${Math.round(w/42)}px system-ui`;x.fillText("visual prosedural · Studio IRIS",w/2,h*.93);
+ return c.toDataURL("image/png");
+}
+function wrapText(x,text,cx,y,maxW,lh){const words=String(text).split(/\s+/);let line="",yy=y;
+ for(const wd of words){const t=line?line+" "+wd:wd;if(x.measureText(t).width>maxW&&line){x.fillText(line,cx,yy);line=wd;yy+=lh}else line=t}
+ if(line)x.fillText(line,cx,yy);return yy}
+
+/* ---------- jana ---------- */
+async function fetchImage(prompt,seed){
+ const[w,h]=dims();const size=(w>h?"1280x720":h>w?"720x1280":"1024x1024");
+ const r=await fetch(`api?action=image&size=${size}&seed=${seed}&prompt=${encodeURIComponent(prompt+", "+STYLE_EN[$("imgStyle").value]+", no text, no watermark")}`);
+ if(!r.ok)throw new Error("gambar "+r.status);
+ const b=await r.blob();if(b.size<2000)throw new Error("gambar kecil");
+ return URL.createObjectURL(b);
+}
+function voiceLabel(){const v=$("voice").value;if(v.startsWith("kuih:"))return "Rojak "+v.slice(5);if(v.startsWith("gemini:"))return "Gemini "+v.slice(7)+" (key sendiri)";if(v.startsWith("eleven:"))return "ElevenLabs (key sendiri)";return v==="osman"?"Osman":"Yasmin"}
+async function fetchTTS(text){
+ const v=$("voice").value;
+ if(v.startsWith("kuih:"))return renderKuihBlob(text,v.slice(5),$("kuihSize").value);
+ if(v.startsWith("gemini:"))return renderGeminiBlob(text,v.slice(7));
+ if(v.startsWith("eleven:"))return renderElevenBlob(text,v.slice(7));
+ const r=await fetch("api",{method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({action:"tts",text:text.slice(0,600),voice:v})});
+ if(!r.ok)throw new Error("tts "+r.status);
+ const b=await r.blob();if(b.size<500)throw new Error("audio kecil");
+ return b;
+}
+/* BYOK Gemini/ElevenLabs — key localStorage pelayar sahaja.
+   Fetch terus ke provider; ElevenLabs fallback proksi serverless
+   (upstream tetap, key per-request, tidak disimpan/dilog). */
+const LSKEY={gemini:"studioIris.geminiKey",eleven:"studioIris.elevenKey"};
+function getKey(which){return (localStorage.getItem(LSKEY[which])||"").trim()}
+function byokError(provider,status,detail){
+ if(status===401||status===403)return new Error(provider+" balas "+status+" — API key tidak sah atau tiada kebenaran. Semak key di Panel Tetapan API, atau guna enjin Percuma Osman/Yasmin.");
+ if(status===429)return new Error(provider+" balas 429 — had kadar/kredit akaun Dr tercapai. Cuba kemudian atau guna enjin Percuma.");
+ return new Error(provider+" balas "+status+(detail?": "+detail:""));
+}
+async function renderGeminiBlob(text,voice){
+ const key=getKey("gemini");
+ if(!key)throw new Error("API key Gemini kosong — isi di Panel Tetapan API, atau tukar suara kepada Percuma Osman/Yasmin.");
+ const res=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{
+  method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+  body:JSON.stringify({model:"gemini-3.8-flash-tts",
+   input:[{type:"user_input",content:[{type:"text",text:text.trim().slice(0,600)}]}],
+   response_format:{type:"audio"},generation_config:{speech_config:[{voice}]}})});
+ if(res.status===404)return renderGeminiLegacyBlob(text,voice,key);
+ if(!res.ok){let d="";try{d=(await res.json())?.error?.message||""}catch(e){}throw byokError("Gemini",res.status,d)}
+ const j=await res.json();let b64=null;
+ for(const step of (j.steps||[]))for(const item of (step.content||[]))
+  if(item.type==="audio"&&item.data)b64=item.data;
+ if(!b64)throw new Error("Gemini tidak pulangkan audio.");
+ const bin=atob(b64),bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return new Blob([bytes],{type:"audio/wav"});
+}
+async function renderGeminiLegacyBlob(text,voice,key){
+ const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",{
+  method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+  body:JSON.stringify({contents:[{parts:[{text:text.trim().slice(0,600)}]}],
+   generationConfig:{responseModalities:["AUDIO"],
+    speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})});
+ if(!res.ok){let d="";try{d=(await res.json())?.error?.message||""}catch(e){}throw byokError("Gemini",res.status,d)}
+ const j=await res.json();
+ const part=j?.candidates?.[0]?.content?.parts?.find(x=>x.inlineData?.data);
+ if(!part)throw new Error("Gemini tidak pulangkan audio.");
+ const bin=atob(part.inlineData.data),bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ const rate=parseInt(((part.inlineData.mimeType||"").match(/rate=(\d+)/)||[])[1]||"24000",10);
+ const pcm=new Float32Array(bytes.length>>1),dv=new DataView(bytes.buffer);
+ for(let i=0;i<pcm.length;i++)pcm[i]=dv.getInt16(i*2,true)/32768;
+ return pcmToWavBlob(pcm,rate);
+}
+async function renderElevenBlob(text,voiceId){
+ const key=getKey("eleven");
+ if(!key)throw new Error("API key ElevenLabs kosong — isi di Panel Tetapan API, atau tukar suara kepada Percuma Osman/Yasmin.");
+ try{
+  const res=await fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(voiceId),{
+   method:"POST",headers:{"xi-api-key":key,"Content-Type":"application/json","Accept":"audio/mpeg"},
+   body:JSON.stringify({text:text.trim().slice(0,600),model_id:"eleven_multilingual_v2"})});
+  if(!res.ok){let d="";try{const j=await res.json();d=j?.detail?.message||j?.detail||""}catch(e){}throw byokError("ElevenLabs",res.status,typeof d==="string"?d:"")}
+  const b=await res.blob();if(b.size<500)throw new Error("Audio ElevenLabs kosong.");
+  return b;
+ }catch(e){
+  if(e instanceof TypeError){ // CORS/rangkaian — proksi upstream tetap, key per-request sahaja
+   const r=await fetch("api",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action:"eleven_tts",key,voiceId,text:text.trim().slice(0,600)})});
+   if(!r.ok){let d="";try{d=(await r.json()).error||""}catch(x){}throw byokError("ElevenLabs (proksi)",r.status,d)}
+   const b=await r.blob();if(b.size<500)throw new Error("Audio ElevenLabs kosong.");
+   return b;
+  }
+  throw e;
+ }
+}
+async function geminiScript(s){
+ const key=getKey("gemini");
+ if(!key)throw new Error("key Gemini kosong");
+ const modeText=s.mode==="cerita"?"cerita naratif berurutan":s.mode==="tahukah"?"fakta bernombor gaya Tahukah Kamu":"fakta menarik";
+ const prompt=`Tulis skrip video narasi Bahasa Melayu Malaysia baku untuk tajuk: "${s.title}". Mod: ${modeText}. Adegan isi: ${s.sceneCount}. Saluran: ${s.channel}. Nuansa: ${s.nuance}. Gaya: ${s.lang}. Sertakan intro sapaan saluran dan outro like/komen/subscribe. Narasi 2-4 ayat setiap adegan. Fakta jangan direka sebagai sahih. Balas HANYA JSON array [{"kind":"intro|scene|outro","heading":"...","narration":"...","imagePrompt":"English prompt"}] jumlah tepat ${s.sceneCount+2} elemen.`;
+ const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{
+  method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+  body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+ if(!res.ok){let d="";try{d=(await res.json())?.error?.message||""}catch(e){}throw byokError("Gemini skrip",res.status,d)}
+ const j=await res.json();
+ const text=(j?.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join("");
+ const a=text.indexOf("["),b=text.lastIndexOf("]");
+ if(a<0||b<=a)throw new Error("Skrip Gemini tidak dalam format JSON.");
+ const arr=JSON.parse(text.slice(a,b+1));
+ if(!Array.isArray(arr)||arr.length<3)throw new Error("Skrip Gemini tidak lengkap.");
+ return arr.slice(0,s.sceneCount+2).map(x=>({kind:["intro","scene","outro"].includes(x.kind)?x.kind:"scene",
+  heading:String(x.heading||"Adegan").slice(0,90),narration:String(x.narration||"").slice(0,600),
+  imagePrompt:String(x.imagePrompt||s.title).slice(0,300)})).filter(x=>x.narration);
+}
+/* Rojak Kuih (Suarify, Apache-2.0) — aset + model Fast dibundle
+   sama domain dalam repo Vercel ini (assets/kuih, assets/ort).
+   Model 9M tidak dibundle: cuba proksi kliacustoms model.php,
+   kemudian Hugging Face — rentas asal, mungkin gagal; guna Fast.
+   Sintesis dalam pelayar; hasil WAV masuk pratonton + render. */
+const KUIH_BASE=new URL("./",location.href).href;
+const KUIH_TAMIL=new Set(["yashini","yogeshan"]);
+const KUIH_HF={yeeling:{fast:["Suarify/kuih-tts-yeeling-rojak-1mb-fast-0.1","kuih-tts-yeeling-rojak-1mb-fast-0.1.onnx"],"9m":["Suarify/kuih-tts-yeeling-rojak-9mb-v0.2","yeeling_v0.2_int8.onnx"]},yiklun:{fast:["Suarify/kuih-tts-yiklun-rojak-1mb-fast-0.1","kuih-tts-yiklun-rojak-1mb-fast-0.1.onnx"],"9m":["Suarify/kuih-tts-yiklun-rojak-9mb-v0.1","yeelun_v1_int8.onnx"]},yamini:{fast:["Suarify/kuih-tts-yamini-rojak-1mb-fast-0.1","kuih-tts-yamini-rojak-1mb-fast-0.1.onnx"],"9m":["Suarify/kuih-tts-yamini-rojak-9mb-v0.1","yamini_v1_int8.onnx"]},yogesh:{fast:["Suarify/kuih-tts-yogesh-rojak-1mb-fast-0.1","kuih-tts-yogesh-rojak-1mb-fast-0.1.onnx"],"9m":["Suarify/kuih-tts-yogesh-rojak-9mb-v0.1","yogesh_v1_int8.onnx"]},yana:{fast:["Suarify/kuih-tts-yana-rojak-1mb-fast-0.1","kuih-tts-yana-rojak-1mb-fast-0.1.onnx"],"9m":["Suarify/kuih-tts-yana-rojak-9mb-v0.1","yana_v1_int8.onnx"]},yazir:{fast:["Suarify/kuih-tts-yazir-rojak-1mb-fast-0.1","kuih-tts-yazir-rojak-1mb-fast-0.1.onnx"],"9m":["Suarify/kuih-tts-yazir-rojak-9mb-v0.1","yazir_v1_int8.onnx"]},yashini:{fast:["Suarify/kuih-tts-yashini-rojak-tamil-1mb-fast-0.1","kuih-tts-yashini-rojak-tamil-1mb-fast-0.1.onnx"],"9m":["Suarify/kuih-tts-yashini-rojak-tamil-9mb-v0.1","yashini_v1_int8.onnx"]},yogeshan:{fast:["Suarify/kuih-tts-yogeshan-rojak-tamil-1mb-fast-0.1","kuih-tts-yogeshan-rojak-tamil-1mb-fast-0.1.onnx"],"9m":["Suarify/kuih-tts-yogeshan-rojak-tamil-9mb-v0.1","yogeshan_v1_int8.onnx"]}};
+let kuihModule=null;const kuihInstances=new Map();
+async function kuihModelUrl(voice,size){
+ try{
+  const src=size==="fast"
+   ?KUIH_BASE+"assets/kuih/models/"+encodeURIComponent(voice)+"-fast.onnx"
+   :"https://kliacustoms.net/studio-suara/model.php?voice="+encodeURIComponent(voice)+"&size="+encodeURIComponent(size);
+  const r=await fetch(src);
+  if(!r.ok)throw new Error((size==="fast"?"model Fast sama domain ":"model.php kliacustoms ")+r.status);
+  const b=await r.blob();if(b.size<100000)throw new Error("model kecil");
+  return URL.createObjectURL(b);
+ }catch(e1){
+  const[repo,file]=KUIH_HF[voice][size];
+  const r=await fetch("https://huggingface.co/"+repo+"/resolve/main/"+file);
+  if(!r.ok)throw new Error("Muat model Rojak gagal: sumber utama ("+e1.message+"), Hugging Face "+r.status+". Cuba saiz Fast.");
+  const b=await r.blob();if(b.size<100000)throw new Error("model HF kecil");
+  return URL.createObjectURL(b);
+ }
+}
+async function getKuih(voice,size){
+ const key=voice+"|"+size;
+ if(kuihInstances.has(key))return kuihInstances.get(key);
+ if(!kuihModule)kuihModule=await import(KUIH_BASE+"assets/kuih/index.js");
+ const modelUrl=await kuihModelUrl(voice,size);
+ const tts=await kuihModule.loadTTS({voice,size,modelUrl,wasmPaths:KUIH_BASE+"assets/ort/"});
+ kuihInstances.set(key,tts);return tts;
+}
+function pcmToWavBlob(pcm,rate){
+ const n=pcm.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ ws(0,"RIFF");v.setUint32(4,36+n*2,true);ws(8,"WAVEfmt ");v.setUint32(16,16,true);
+ v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);
+ v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+ ws(36,"data");v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,pcm[i]));v.setInt16(44+i*2,s*32767,true)}
+ return new Blob([buf],{type:"audio/wav"});
+}
+async function renderKuihBlob(text,voice,size){
+ if(/[\u0B80-\u0BFF]/.test(text)&&!KUIH_TAMIL.has(voice))
+  throw new Error("Teks ada aksara Tamil — hanya Rojak Yashini atau Yogeshan boleh baca. Tukar suara, perkataan Tamil tidak akan dibuang senyap-senyap.");
+ const tts=await getKuih(voice,size);
+ const{audio,sampleRate}=await tts.speak(text.trim().slice(0,600));
+ if(!audio||!audio.length)throw new Error("Audio Rojak kosong");
+ return pcmToWavBlob(audio,sampleRate);
+}
+$("generateBtn").onclick=async()=>{
+ const s=settings();if(!s.title){setStatus("Isi tajuk dahulu, Dr.");return}
+ if((s.voice.startsWith("gemini:")&&!getKey("gemini"))||(s.voice.startsWith("eleven:")&&!getKey("eleven"))){
+  const prov=s.voice.startsWith("gemini:")?"Gemini":"ElevenLabs";
+  if(confirm("API key "+prov+" kosong. Guna fallback Percuma Yasmin untuk janaan ini? (Isi key di Panel Tetapan API jika mahu guna "+prov+".)")){
+   $("voice").value="yasmin";s.voice="yasmin";
+  }else{setStatus("Dibatalkan — isi API key "+prov+" di Panel Tetapan API dahulu.");return}
+ }
+ $("generateBtn").disabled=true;$("prog").hidden=false;
+ try{
+  setStatus("Menjana skrip… (AI percuma mungkin ambil masa; jika gagal, templat tempatan digunakan dan dilabel)");
+  let scenes=null;state.sourceLabel="Skrip AI (Pollinations percuma)";
+  if($("geminiScript").checked&&getKey("gemini")){
+   try{scenes=await geminiScript(s);state.sourceLabel="Skrip Gemini (key sendiri)"}
+   catch(e){setStatus("Skrip Gemini gagal ("+e.message+") — fallback skrip AI percuma…")}
+  }
+  if(!scenes)try{
+   const r=await fetch("api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"script",...s,scenes:s.sceneCount})});
+   const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||r.status);
+   scenes=j.scenes;
+  }catch(e){scenes=templateScenes(s);state.sourceLabel="Templat tempatan (AI percuma gagal: "+e.message+")"}
+  let num=0;scenes.forEach(sc=>{sc.num=sc.kind==="scene"?++num:0;sc.images=[];sc.audioBlob=null;sc.audioUrl=null;sc.voiceLabel="belum dijana"});
+  state.scenes=scenes;renderSceneCards();updateMeta();makeThumb();
+  const total=scenes.length*(s.frames+1);let done=0;let imgAI=0,imgProc=0,ttsOK=0,ttsFail=0;
+  for(let i=0;i<scenes.length;i++){
+   const sc=scenes[i];
+   for(let f=0;f<s.frames;f++){
+    setStatus(`Menjana gambar adegan ${i+1}/${scenes.length}, bingkai ${f+1}/${s.frames}…`);
+    try{sc.images.push(await fetchImage(sc.imagePrompt,1000+i*17+f));imgAI++}
+    catch(e){sc.images.push(proceduralImage(sc.heading,i*3+f));imgProc++}
+    $("prog").value=Math.round(++done/total*100);renderSceneCards();
+   }
+   setStatus(`Menjana suara adegan ${i+1}/${scenes.length} (${voiceLabel()})… Neural mungkin bangun ~30 saat; Rojak kali pertama memuat ~23 MB enjin.`);
+   try{sc.audioBlob=await fetchTTS(sc.narration);sc.audioUrl=URL.createObjectURL(sc.audioBlob);sc.voiceLabel="Suara sebenar "+voiceLabel();ttsOK++}
+   catch(e){sc.voiceLabel="Suara pelayar (pratonton sahaja, tidak masuk eksport)";ttsFail++}
+   $("prog").value=Math.round(++done/total*100);renderSceneCards();
+  }
+  drawScene(0,0);makeThumb();saveLocal(false);
+  setStatus(`Siap. Sumber skrip: ${state.sourceLabel}. Gambar AI: ${imgAI}, visual prosedural: ${imgProc}. Suara sebenar: ${ttsOK} adegan${ttsFail?`, suara pelayar sahaja: ${ttsFail} adegan (tidak masuk eksport)`:""}. Tekan Main Pratonton atau Render Video.`);
+ }finally{$("generateBtn").disabled=false;$("prog").hidden=true}
+};
+
+function renderSceneCards(){
+ const box=$("scenes");if(!state.scenes.length){box.innerHTML='<p class="muted">Belum ada adegan.</p>';return}
+ box.innerHTML=state.scenes.map((sc,i)=>`<div class="scene">
+  <h3>${sc.num?`<span class="badge">NOMBOR ${sc.num}</span>`:""}${esc(sc.heading)}</h3>
+  <div class="thumbs">${sc.images.map(u=>`<img src="${u}" alt="">`).join("")}</div>
+  <label>Narasi</label><textarea data-i="${i}" class="nar">${esc(sc.narration)}</textarea>
+  <label>Prompt gambar (English)</label><input data-i="${i}" class="iprompt" value="${esc(sc.imagePrompt)}">
+  <p class="muted">${esc(sc.voiceLabel||"")}</p>
+  <div class="controls">
+   <button type="button" data-act="voice" data-i="${i}">▶ Suara Adegan</button>
+   <button type="button" data-act="revoice" data-i="${i}">Jana Semula Suara</button>
+   <button type="button" data-act="reimg" data-i="${i}">Jana Semula Gambar</button>
+   <button type="button" data-act="jump" data-i="${i}">Lihat di Pratonton</button>
+  </div></div>`).join("");
+ box.querySelectorAll(".nar").forEach(t=>t.onchange=()=>{state.scenes[+t.dataset.i].narration=t.value;state.scenes[+t.dataset.i].voiceLabel="Narasi diubah — jana semula suara";renderSceneCards()});
+ box.querySelectorAll(".iprompt").forEach(t=>t.onchange=()=>state.scenes[+t.dataset.i].imagePrompt=t.value);
+ box.querySelectorAll("button[data-act]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.i,sc=state.scenes[i];
+  if(b.dataset.act==="jump")drawScene(i,0);
+  if(b.dataset.act==="voice"){if(sc.audioUrl)new Audio(sc.audioUrl).play();else speakBrowser(sc.narration)}
+  if(b.dataset.act==="revoice"){setStatus("Menjana semula suara adegan "+(i+1)+"…");try{sc.audioBlob=await fetchTTS(sc.narration);sc.audioUrl=URL.createObjectURL(sc.audioBlob);sc.voiceLabel="Suara sebenar "+voiceLabel();setStatus("Suara adegan "+(i+1)+" siap.")}catch(e){sc.voiceLabel="Suara pelayar (pratonton sahaja, tidak masuk eksport)";setStatus("Suara gagal: "+e.message)}renderSceneCards()}
+  if(b.dataset.act==="reimg"){setStatus("Menjana semula gambar adegan "+(i+1)+"…");const s=settings();sc.images=[];for(let f=0;f<s.frames;f++){try{sc.images.push(await fetchImage(sc.imagePrompt,5000+i*31+f+Date.now()%997))}catch(e){sc.images.push(proceduralImage(sc.heading,i+f+7))}}renderSceneCards();drawScene(i,0);setStatus("Gambar adegan "+(i+1)+" siap.")}
+ });
+}
+function speakBrowser(text){try{const u=new SpeechSynthesisUtterance(text);u.lang="ms-MY";const vs=speechSynthesis.getVoices().filter(v=>/^ms/i.test(v.lang));if(vs.length)u.voice=vs[0];speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- lukis pratonton / render ---------- */
+const imgCache=new Map();
+function loadImg(url){if(imgCache.has(url))return imgCache.get(url);const p=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=url});imgCache.set(url,p);return p}
+async function drawScene(idx,prog){
+ const c=$("stage"),x=c.getContext("2d"),W=c.width,H=c.height;
+ const sc=state.scenes[idx];
+ x.fillStyle="#0b1220";x.fillRect(0,0,W,H);
+ if(!sc){x.fillStyle="#eef3ff";x.textAlign="center";x.font=`800 ${W/16}px system-ui`;x.fillText("Studio IRIS",W/2,H/2);x.font=`${W/34}px system-ui`;x.fillStyle="#a9b8d6";x.fillText("Taip tajuk dan tekan JANA VIDEO",W/2,H/2+W/14);return}
+ const frames=sc.images.length?sc.images:[proceduralImage(sc.heading,idx)];
+ const fi=Math.min(frames.length-1,Math.floor(prog*frames.length));
+ const im=await loadImg(frames[fi]);
+ if(im){
+  const move=$("camMove").value;let scale=1.08,ox=0,oy=0;
+  if(move==="zoom")scale=1.05+prog*.13;
+  if(move==="pan"){scale=1.15;ox=(prog-.5)*W*.06}
+  if(move==="wiggle"){scale=1.1;ox=Math.sin(prog*40+idx)*W*.008;oy=Math.cos(prog*34)*H*.008}
+  if(move==="static")scale=1.02;
+  const base=Math.max(W/im.width,H/im.height)*scale,dw=im.width*base,dh=im.height*base;
+  let alpha=1;if($("fxTrans").checked&&prog<.06)alpha=prog/.06;
+  x.save();x.globalAlpha=alpha;x.drawImage(im,(W-dw)/2+ox,(H-dh)/2+oy,dw,dh);x.restore();
+ }
+ if($("fxAtmo").checked){const g=x.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.78)");x.fillStyle=g;x.fillRect(0,0,W,H)}
+ if($("fxGrain").checked){x.save();x.globalAlpha=.07;for(let i=0;i<500;i++){x.fillStyle=Math.random()>.5?"#fff":"#000";x.fillRect(Math.random()*W,Math.random()*H,2,2)}x.restore()}
+ if(sc.num&&$("mode").value==="tahukah"){
+  x.fillStyle="#f2b63c";const bw=W*.30,bh=H*.075;
+  x.beginPath();x.roundRect(W*.04,H*.04,bw,bh,14);x.fill();
+  x.fillStyle="#1a1200";x.textAlign="center";x.font=`900 ${bh*.58}px system-ui`;
+  x.fillText("NOMBOR "+sc.num,W*.04+bw/2,H*.04+bh*.72);
+ }
+ x.fillStyle="rgba(255,255,255,.85)";x.textAlign="right";x.font=`italic ${Math.max(16,W/46)}px system-ui`;
+ x.fillText("drfendi studio",W*.97,H*.055);
+ if($("fxKaraoke").checked){
+  const words=sc.narration.split(/\s+/);const upto=Math.max(1,Math.floor(prog*words.length));
+  const fs=Math.max(24,W/30);x.font=`800 ${fs}px system-ui`;x.textAlign="center";
+  // papar tingkap 9 perkataan sekitar perkataan semasa
+  const start=Math.max(0,Math.min(words.length-9,upto-5));
+  const slice=words.slice(start,start+9);
+  const widths=slice.map(wd=>x.measureText(wd+" ").width);const total=widths.reduce((a,b)=>a+b,0);
+  let cx=W/2-total/2;const cy=H*.92;
+  x.fillStyle="rgba(0,0,0,.55)";x.beginPath();x.roundRect(W/2-total/2-16,cy-fs*1.25,total+32,fs*1.7,14);x.fill();
+  slice.forEach((wd,k)=>{x.fillStyle=(start+k)<upto?"#f2b63c":"#ffffff";x.textAlign="left";
+   x.shadowColor="#000";x.shadowBlur=6;x.fillText(wd,cx,cy);x.shadowBlur=0;cx+=widths[k]});
+ }
+}
+function estDuration(sc){return Math.max(4,sc.narration.split(/\s+/).length/2.4)}
+function audioDuration(url){return new Promise(res=>{const a=new Audio();a.onloadedmetadata=()=>res(isFinite(a.duration)?a.duration:0);a.onerror=()=>res(0);a.src=url})}
+
+/* muzik synth ringkas */
+let synthNodes=null;
+function startSynth(dest){
+ stopSynth();if(!$("synthMusic").checked&&!dest)return null;
+ const ctx=dest?dest.context:new (window.AudioContext||window.webkitAudioContext)();
+ const gain=ctx.createGain();gain.gain.value=($("musicVol").value/100)*.25;
+ gain.connect(dest||ctx.destination);
+ const notes=[261.63,329.63,392,493.88];const oscs=notes.map((f,i)=>{
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;
+  g.gain.value=.05;const lfo=ctx.createOscillator(),lg=ctx.createGain();
+  lfo.frequency.value=.07+i*.03;lg.gain.value=.03;lfo.connect(lg);lg.connect(g.gain);
+  o.connect(g);g.connect(gain);o.start();lfo.start();return[o,lfo]});
+ synthNodes={ctx,gain,oscs,own:!dest};return synthNodes;
+}
+function stopSynth(){if(synthNodes){try{synthNodes.oscs.flat().forEach(o=>o.stop());if(synthNodes.own)synthNodes.ctx.close()}catch(e){}synthNodes=null}}
+
+$("stopBtn").onclick=()=>{state.stopFlag=true;try{speechSynthesis.cancel()}catch(e){}stopSynth()};
+$("playBtn").onclick=async()=>{
+ if(!state.scenes.length){setStatus("Jana video dahulu, Dr.");return}
+ if(state.playing)return;state.playing=true;state.stopFlag=false;
+ let musicEl=null;
+ if(state.musicUrl){musicEl=new Audio(state.musicUrl);musicEl.loop=true;musicEl.volume=$("musicVol").value/100;musicEl.play().catch(()=>{})}
+ else startSynth(null);
+ try{
+  for(let i=0;i<state.scenes.length&&!state.stopFlag;i++){
+   const sc=state.scenes[i];
+   let dur=estDuration(sc),audioEl=null;
+   if(sc.audioUrl){dur=(await audioDuration(sc.audioUrl))||dur;audioEl=new Audio(sc.audioUrl);audioEl.play().catch(()=>{})}
+   else speakBrowser(sc.narration);
+   $("playInfo").textContent=`Adegan ${i+1}/${state.scenes.length}`;
+   const t0=performance.now();
+   while(!state.stopFlag){
+    const p=(performance.now()-t0)/1000/dur;if(p>=1)break;
+    await drawScene(i,p);await new Promise(r=>setTimeout(r,50));
+   }
+   if(audioEl)audioEl.pause();
+  }
+  if(!state.stopFlag){await drawScene(state.scenes.length-1,1);setStatus("Pratonton selesai.")}
+ }finally{state.playing=false;$("playInfo").textContent="";if(musicEl)musicEl.pause();stopSynth()}
+};
+
+/* ---------- render ---------- */
+$("renderBtn").onclick=async()=>{
+ if(!state.scenes.length){setStatus("Jana video dahulu, Dr.");return}
+ const missing=state.scenes.filter(s=>!s.audioBlob).length;
+ if(missing&&!confirm(missing+" adegan tiada suara sebenar (suara pelayar tidak masuk eksport). Render diteruskan tanpa suara untuk adegan itu?"))return;
+ $("renderBtn").disabled=true;$("prog").hidden=false;$("renderOut").innerHTML="";
+ try{
+  const c=$("stage");applyDimsSilent();
+  const durations=[];
+  for(const sc of state.scenes)durations.push(sc.audioUrl?((await audioDuration(sc.audioUrl))||estDuration(sc)):estDuration(sc));
+  const total=durations.reduce((a,b)=>a+b,0);
+  const actx=new (window.AudioContext||window.webkitAudioContext)();
+  const dest=actx.createMediaStreamDestination();
+  let offset=0;
+  for(let i=0;i<state.scenes.length;i++){
+   const sc=state.scenes[i];
+   if(sc.audioBlob){
+    try{const buf=await actx.decodeAudioData(await sc.audioBlob.arrayBuffer());
+     const src=actx.createBufferSource();src.buffer=buf;src.connect(dest);src.start(actx.currentTime+offset+.05);}catch(e){}
+   }
+   offset+=durations[i];
+  }
+  if(state.musicUrl){
+   try{const mb=await (await fetch(state.musicUrl)).arrayBuffer();
+    const buf=await actx.decodeAudioData(mb);const src=actx.createBufferSource();
+    src.buffer=buf;src.loop=true;const g=actx.createGain();g.gain.value=$("musicVol").value/100;
+    src.connect(g);g.connect(dest);src.start(actx.currentTime+.05);}catch(e){}
+  }else startSynth(dest);
+  const stream=new MediaStream([...c.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  const mimes=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"];
+  const mime=mimes.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
+  const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const done=new Promise(r=>rec.onstop=r);
+  setStatus(`Render bermula (${mime.includes("mp4")?"MP4":"WebM"}), tempoh ±${Math.round(total)} saat masa nyata. Jangan tutup tab.`);
+  rec.start(500);
+  const t0=performance.now();
+  while(true){
+   const el=(performance.now()-t0)/1000;if(el>=total)break;
+   let acc=0,idx=0;while(idx<durations.length-1&&el>acc+durations[idx]){acc+=durations[idx];idx++}
+   await drawScene(idx,Math.min(1,(el-acc)/durations[idx]));
+   $("prog").value=Math.round(el/total*100);
+   await new Promise(r=>setTimeout(r,50));
+  }
+  rec.stop();await done;stopSynth();try{await actx.close()}catch(e){}
+  const ext=mime.includes("mp4")?"mp4":"webm";
+  const blob=new Blob(chunks,{type:mime||"video/webm"});const url=URL.createObjectURL(blob);
+  $("renderOut").innerHTML=`<video controls src="${url}"></video>
+   <div class="controls"><a href="${url}" download="studio-iris.${ext}"><button class="gold" type="button">Muat Turun Video ${ext.toUpperCase()} (${(blob.size/1048576).toFixed(1)} MB)</button></a></div>`;
+  setStatus(`Render siap: fail ${ext.toUpperCase()} ${(blob.size/1048576).toFixed(1)} MB${missing?` (${missing} adegan tanpa suara sebenar)`:" dengan suara dan muzik"}.`);
+ }catch(e){setStatus("Render gagal: "+e.message+". Cuba pelayar Edge/Chrome terkini.")}
+ finally{$("renderBtn").disabled=false;$("prog").hidden=true}
+};
+function applyDimsSilent(){const[w,h]=dims();const c=$("stage");if(c.width!==w||c.height!==h){c.width=w;c.height=h}}
+
+/* ---------- thumbnail & metadata ---------- */
+async function makeThumb(){
+ const c=$("thumb"),x=c.getContext("2d"),W=1280,H=720,s=settings(),style=$("thumbStyle").value;
+ const pal={"Misteri":["#12082b","#5b2ee5"],"Terbongkar":["#2b0a0a","#e53b2e"],"Mengejutkan":["#062b33","#f2b63c"]}[style];
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ const first=state.scenes.find(sc=>sc.images.length);
+ if(first){const im=await loadImg(first.images[0]);if(im){x.save();x.globalAlpha=.55;
+  const b=Math.max(W/im.width,H/im.height);x.drawImage(im,(W-im.width*b)/2,(H-im.height*b)/2,im.width*b,im.height*b);x.restore()}}
+ x.fillStyle="rgba(0,0,0,.45)";x.fillRect(0,H*.52,W,H*.48);
+ x.fillStyle=pal[1]==="#f2b63c"?"#f2b63c":"#ffffff";x.textAlign="left";
+ x.font="900 54px system-ui";x.fillText(style.toUpperCase()+"!",60,110);
+ x.fillStyle="#fff";x.font="900 76px system-ui";
+ wrapTextLeft(x,s.title.toUpperCase(),60,H*.66,W-120,84);
+ x.font="italic 34px system-ui";x.fillStyle="#f2b63c";x.fillText(s.channel,W-360,H-36);
+ $("thumbDl").href=c.toDataURL("image/png");$("thumbDl").hidden=false;
+}
+function wrapTextLeft(x,text,px,y,maxW,lh){const words=text.split(/\s+/);let line="",yy=y;
+ for(const wd of words){const t=line?line+" "+wd:wd;if(x.measureText(t).width>maxW&&line){x.fillText(line,px,yy);line=wd;yy+=lh}else line=t}
+ if(line)x.fillText(line,px,yy)}
+$("thumbBtn").onclick=makeThumb;$("thumbStyle").onchange=makeThumb;
+function updateMeta(){
+ const s=settings();
+ const tags="#"+s.title.replace(/[^\p{L}\p{N} ]/gu,"").split(/\s+/).filter(Boolean).slice(0,5).join(" #");
+ $("metaOut").value=`${s.title}\n\n${s.title} — kupasan ${s.mode==="cerita"?"cerita":s.mode==="tahukah"?"fakta bernombor":"fakta menarik"} dalam Bahasa Melayu oleh ${s.channel}. Tonton sampai habis dan kongsikan pendapat anda di ruangan komen.\n\nJangan lupa like, komen dan subscribe ${s.channel} untuk video seterusnya.\n\n${tags} #StudioIRIS #drfendistudio`;
+}
+$("copyMeta").onclick=()=>{navigator.clipboard.writeText($("metaOut").value);setStatus("Deskripsi disalin.")};
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+$("dlScript").onclick=()=>download("skrip-studio-iris.txt",
+ settings().title+"\n\n"+state.scenes.map((s,i)=>`[${i+1}] ${s.heading}\n${s.narration}`).join("\n\n"),"text/plain");
+$("dlSrt").onclick=()=>{
+ let t=0;const fmt=v=>{const h=String(Math.floor(v/3600)).padStart(2,"0"),m=String(Math.floor(v/60)%60).padStart(2,"0"),s2=String(Math.floor(v)%60).padStart(2,"0");return `${h}:${m}:${s2},000`};
+ const out=state.scenes.map((s,i)=>{const d=estDuration(s);const r=`${i+1}\n${fmt(t)} --> ${fmt(t+d)}\n${s.narration}\n`;t+=d;return r}).join("\n");
+ download("sari-kata-studio-iris.srt",out,"text/plain")};
+
+/* ---------- projek localStorage ---------- */
+const LS="studioIris.projects.v1";
+function loadProjects(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}}
+function refreshProjectList(){const p=loadProjects();$("projectList").innerHTML=Object.keys(p).map(k=>`<option>${esc(k)}</option>`).join("")||'<option value="">— tiada projek —</option>'}
+function saveLocal(announce=true){
+ const s=settings();const p=loadProjects();
+ p[s.title]={settings:s,scenes:state.scenes.map(sc=>({kind:sc.kind,heading:sc.heading,narration:sc.narration,imagePrompt:sc.imagePrompt})),savedAt:new Date().toISOString()};
+ try{localStorage.setItem(LS,JSON.stringify(p));refreshProjectList();if(announce)setStatus("Projek disimpan dalam pelayar ini: "+s.title)}
+ catch(e){if(announce)setStatus("Simpan gagal: storan pelayar penuh.")}
+}
+$("saveProject").onclick=()=>saveLocal(true);
+$("openProject").onclick=()=>{
+ const name=$("projectList").value;const p=loadProjects()[name];if(!p){setStatus("Tiada projek dipilih.");return}
+ const s=p.settings;$("title").value=s.title;$("mode").value=s.mode;$("platform").value=s.platform;
+ $("channel").value=s.channel;$("nuance").value=s.nuance;$("lang").value=s.lang;$("imgStyle").value=s.imgStyle;
+ $("sceneCount").value=s.sceneCount;$("frames").value=s.frames;$("voice").value=s.voice;if(s.kuihSize)$("kuihSize").value=s.kuihSize;$("tone").value=s.tone;
+ let num=0;state.scenes=p.scenes.map(sc=>({...sc,num:sc.kind==="scene"?++num:0,images:[proceduralImage(sc.heading,num)],audioBlob:null,audioUrl:null,voiceLabel:"Projek dibuka — gambar/suara perlu dijana semula (tekan Jana Semula pada kad, atau JANA VIDEO)"}));
+ applyDims();renderSceneCards();updateMeta();updateSuno();makeThumb();
+ setStatus("Projek dibuka: "+name+". Gambar dan audio tidak disimpan dalam localStorage — jana semula pada setiap kad.");
+};
+$("deleteProject").onclick=()=>{
+ const name=$("projectList").value;if(!name)return;
+ if(!confirm("Padam projek \""+name+"\" dari pelayar ini?"))return;
+ const p=loadProjects();delete p[name];localStorage.setItem(LS,JSON.stringify(p));refreshProjectList();
+ setStatus("Projek dipadam: "+name);
+};
+
+/* Panel Tetapan API wiring */
+function keyStatus(){
+ $("geminiKeyStatus").textContent=getKey("gemini")?"Key Gemini tersimpan dalam pelayar ini.":"Tiada key Gemini — enjin Percuma/Rojak tetap berfungsi.";
+ $("elevenKeyStatus").textContent=getKey("eleven")?"Key ElevenLabs tersimpan dalam pelayar ini.":"Tiada key ElevenLabs — enjin Percuma/Rojak tetap berfungsi.";
+}
+[["geminiKey","gemini"],["elevenKey","eleven"]].forEach(([id,which])=>{
+ $(id).value=getKey(which);
+ $(id).addEventListener("input",()=>{const v=$(id).value.trim();
+  if(v)localStorage.setItem(LSKEY[which],v);else localStorage.removeItem(LSKEY[which]);keyStatus()});
+});
+document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{
+ const f=$(b.dataset.show);f.type=f.type==="password"?"text":"password"});
+$("delGemini").onclick=()=>{localStorage.removeItem(LSKEY.gemini);$("geminiKey").value="";keyStatus();setStatus("Key Gemini dipadam dari pelayar ini.")};
+$("delEleven").onclick=()=>{localStorage.removeItem(LSKEY.eleven);$("elevenKey").value="";keyStatus();setStatus("Key ElevenLabs dipadam dari pelayar ini.")};
+$("testGemini").onclick=async()=>{
+ const key=getKey("gemini");if(!key){$("geminiKeyStatus").textContent="Key Gemini kosong — isi dahulu, atau guna enjin Percuma.";return}
+ $("geminiKeyStatus").textContent="Menguji key Gemini…";
+ try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models",{headers:{"x-goog-api-key":key}});
+  $("geminiKeyStatus").textContent=r.ok?"Key Gemini sah ✓ (kos akaun Dr sendiri bila digunakan)."
+   :(r.status===401||r.status===403)?"Key Gemini tidak sah ("+r.status+") — semak key, atau guna enjin Percuma."
+   :"Gemini balas "+r.status+" — cuba lagi kemudian.";
+ }catch(e){$("geminiKeyStatus").textContent="Ujian key Gemini gagal rangkaian: "+e.message}
+};
+async function elevenVoices(){
+ const key=getKey("eleven");if(!key)throw new Error("kosong");
+ try{
+  const r=await fetch("https://api.elevenlabs.io/v2/voices?page_size=100",{headers:{"xi-api-key":key}});
+  if(!r.ok)throw byokError("ElevenLabs",r.status,"");
+  return (await r.json()).voices||[];
+ }catch(e){
+  if(e instanceof TypeError){
+   const r=await fetch("api",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action:"eleven_voices",key})});
+   if(!r.ok)throw byokError("ElevenLabs (proksi)",r.status,"");
+   return (await r.json()).voices||[];
+  }throw e;
+ }
+}
+$("testEleven").onclick=async()=>{
+ if(!getKey("eleven")){$("elevenKeyStatus").textContent="Key ElevenLabs kosong — isi dahulu, atau guna enjin Percuma.";return}
+ $("elevenKeyStatus").textContent="Menguji key ElevenLabs…";
+ try{const v=await elevenVoices();$("elevenKeyStatus").textContent="Key ElevenLabs sah ✓ — "+v.length+" suara dalam akaun (kos akaun Dr sendiri bila digunakan)."}
+ catch(e){$("elevenKeyStatus").textContent="Ujian key ElevenLabs gagal: "+e.message}
+};
+$("loadElevenVoices").onclick=async()=>{
+ if(!getKey("eleven")){$("elevenKeyStatus").textContent="Key ElevenLabs kosong — isi dahulu untuk muat suara akaun.";return}
+ $("elevenKeyStatus").textContent="Memuat suara akaun ElevenLabs…";
+ try{const v=await elevenVoices();
+  $("elevenVoices").innerHTML=v.map(x=>`<option value="eleven:${esc(x.voice_id)}">ElevenLabs ${esc(x.name||x.voice_id)}</option>`).join("");
+  $("elevenKeyStatus").textContent=v.length+" suara akaun dimuat dalam senarai Suara.";
+ }catch(e){$("elevenKeyStatus").textContent="Muat suara ElevenLabs gagal: "+e.message}
+};
+keyStatus();
+
+/* init */
+updateSuno();updateMeta();refreshProjectList();applyDims();makeThumb();
+fetch("api?action=ping").then(r=>r.json()).then(j=>{
+ if(j.ok)setStatus("Sedia. Studio IRIS v"+j.version+" — taip tajuk dan tekan JANA VIDEO.");
+}).catch(()=>setStatus("Sedia (semakan server tidak membalas — jika dibuka sebagai fail tempatan, fungsi serverless tidak berjalan; di Vercel ia sepatutnya berfungsi)."));
+</script>
+</body>
+</html>
